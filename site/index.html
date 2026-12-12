@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basaltum (BALT) — Autonomous ETH-Backed Money on Ethereum</title>
+  <meta name="description" content="Basaltum (BALT) is an immutable, ownerless, ETH-backed protocol on Ethereum Mainnet with a strictly non-decreasing floor price, oracle-free renewable loans, and real ETH staking yield." />
+  <meta property="og:title" content="Basaltum (BALT) — Autonomous ETH-Backed Money" />
+  <meta property="og:description" content="Immutable Ethereum L1 protocol with strictly non-decreasing ETH floor price, oracle-free 90% LTV loans, and real ETH yield." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://basaltum.org/" />
+  <link rel="icon" href="./favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon-192.png" />
+  <link rel="stylesheet" href="./site.css" />
+  <script src="./ethers.umd.min.js" defer></script>
+  <script src="./site.js" defer></script>
+</head>
+<body data-page="home">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./" class="brand-link" aria-label="Basaltum">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#121722" stroke="#253047" stroke-width="2" />
+          <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+          <polygon points="32,20 42,26 42,38 32,44 22,38 22,26" fill="#f59e0b" />
+        </svg>
+        <span class="brand-name">Basaltum <span class="brand-ticker">BALT</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#mechanisms" data-i18n="nav.mechanisms">Mecanismos</a>
+        <a href="#economics" data-i18n="nav.economics">Modelo Económico</a>
+        <a href="#parameters" data-i18n="nav.parameters">Parámetros</a>
+        <a href="#security" data-i18n="nav.security">Seguridad</a>
+        <a href="./whitepaper.html" data-i18n="nav.whitepaper">Whitepaper</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-ghost" id="langToggle" aria-label="Switch language">ES | EN</button>
+        <a href="https://app.basaltum.org" class="btn btn-primary" data-i18n="nav.launch">Abrir App</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-pills">
+          <span class="pill pill-live"><span class="dot"></span><span data-i18n="hero.pillLive">Activo en Ethereum Mainnet (L1)</span></span>
+          <span class="pill" data-i18n="hero.pillImmutable">Inmutable • Sin Owner • Sin Oráculos</span>
+          <span class="pill">12,516 bytes • Solidity 0.8.24</span>
+        </div>
+
+        <h1 data-i18n-html="hero.title">Dinero autónomo en Ethereum con <span class="hl">Precio Piso en ETH</span> que solo sube.</h1>
+
+        <p class="hero-lead" data-i18n="hero.lead">
+          Basaltum (BALT) es un contrato inteligente único, sin administrador ni dependencias externas. Combina liquidez perpetua respaldada en ETH nativo, préstamos renovables al 90% LTV sin liquidaciones por volatilidad y rendimiento real en ETH.
+        </p>
+
+        <div class="hero-cta">
+          <a href="https://app.basaltum.org" class="btn btn-primary btn-lg" data-i18n="hero.ctaApp">Lanzar Aplicación (app.basaltum.org)</a>
+          <a href="./whitepaper.html" class="btn btn-secondary btn-lg" data-i18n="hero.ctaWp">Leer Whitepaper</a>
+        </div>
+
+        <div class="contract-bar">
+          <div class="contract-meta">
+            <span class="contract-label" data-i18n="contract.label">Contrato Oficial Verificado — Ethereum Mainnet (Bloque 26592930)</span>
+            <span class="contract-addr" id="officialAddress">0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</span>
+          </div>
+          <div class="contract-actions">
+            <button type="button" class="btn btn-ghost" id="copyContractBtn" data-i18n="contract.copy">Copiar</button>
+            <a href="https://etherscan.io/address/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304#code" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Etherscan ↗</a>
+            <a href="https://repo.sourcify.dev/1/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Sourcify ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live On-Chain Telemetry -->
+    <section class="telemetry-section" aria-label="On-chain protocol metrics">
+      <div class="wrap">
+        <div class="telemetry-head">
+          <span class="telemetry-title" data-i18n="telemetry.title">Telemetría On-Chain en Vivo — Lectura Directa desde Ethereum L1</span>
+          <span class="pill" id="rpcStatusPill" data-i18n="telemetry.loading">Consultando Ethereum Mainnet…</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="metric-card">
+            <div class="metric-k" data-i18n="telemetry.floor">Precio Piso Contable</div>
+            <div class="metric-v accent" id="mFloor">—</div>
+            <div class="metric-sub" id="mFloorSub">Génesis: 0.001000 ETH</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-k" data-i18n="telemetry.backing">Respaldo Contable Total</div>
+            <div class="metric-v" id="mBacking">—</div>
+            <div class="metric-sub" id="mBackingSub">Reserva líquida: —</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-k" data-i18n="telemetry.supply">Suministro en Circulación</div>
+            <div class="metric-v" id="mSupply">—</div>
+            <div class="metric-sub" id="mSupplySub">En staking: —</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-k" data-i18n="telemetry.solvency">Prueba de Solvencia Física</div>
+            <div class="metric-v ok" id="mSolvency">—</div>
+            <div class="metric-sub" id="mSolvencySub">Balance ETH vs pasivos</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Core Mechanisms -->
+    <section class="section" id="mechanisms">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="eyebrow" data-i18n="mech.eyebrow">Arquitectura del Núcleo</div>
+          <h2 data-i18n="mech.title">Cuatro motores que se refuerzan en un solo contrato</h2>
+          <p data-i18n="mech.desc">Sin servidores centrales, sin tokens de gobernanza y sin emisión inflacionaria. Toda actividad económica alimenta la bóveda en ETH nativo.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="card-num">01 • SWAP INTEGRADO</span>
+            <h3 data-i18n="mech.c1Title">Liquidez perpetua y Precio Piso no decreciente</h3>
+            <p data-i18n="mech.c1Desc">El contrato actúa como emisor y comprador de último recurso en cualquier bloque. Acuñar (mint) tiene una prima del 3% y quemar (burn) una comisión del 2%; el 70% de cada ingreso permanece en la reserva de respaldo, elevando matemáticamente el valor piso de cada BALT.</p>
+            <div class="formula-mini">mint (+3%) & burn (-2%) → 70% backingReserve / 30% staking</div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">02 • PRÉSTAMOS SIN ORÁCULOS</span>
+            <h3 data-i18n="mech.c2Title">Crédito al 90% LTV inmune a caídas de mercado</h3>
+            <p data-i18n="mech.c2Desc">Bloquea tus BALT y recibe el 90% de su valor piso en ETH nativo por períodos de 180 días renovables indefinidamente (0.05% diario sobre el valor piso inicial). Al no depender de oráculos externos, ningún desplome del mercado secundario puede liquidar un préstamo vigente.</p>
+            <div class="formula-mini">90% principal + 9% interés máx. (180d) + 1% keeper = 100% V₀</div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">03 • RENDIMIENTO REAL</span>
+            <h3 data-i18n="mech.c3Title">Staking 100% en ETH nativo sin bloqueos</h3>
+            <p data-i18n="mech.c3Desc">Los participantes que bloquean BALT (mínimo 0.05 ETH en valor piso) reciben el 30% de las comisiones de swaps, intereses de préstamos y excedentes de liquidación en un flujo suavizado de 7 días en ETH nativo. Retira en cualquier bloque con exit() o migra atómicamente con exitTo().</p>
+            <div class="formula-mini">0% inflación de tokens • escala 1e36 • 0 wei atrapados</div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">04 • KEEPER MINING</span>
+            <h3 data-i18n="mech.c4Title">Mantenimiento abierto y sin permisos</h3>
+            <p data-i18n="mech.c4Desc">Si un préstamo supera su fecha de vencimiento sin renovarse ni repagarse, cualquier operador externo puede liquidarlo individualmente o en lote. El colateral se quema permanentemente, el keeper cobra el 1% de V₀ en ETH y el excedente restante capitaliza a los tenedores y stakers.</p>
+            <div class="formula-mini">Colateral mínimo 0.50 ETH → propina mínima 0.005 ETH</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Economic Model -->
+    <section class="section" id="economics">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="eyebrow" data-i18n="econ.eyebrow">Contabilidad Segregada</div>
+          <h2 data-i18n="econ.title">Respaldo verificable sin confiar en address(this).balance</h2>
+          <p data-i18n="econ.desc">Basaltum aísla su contabilidad interna frente a envíos forzados de ETH y exige que la reserva líquida cubra en todo momento la redención completa de todo el suministro desbloqueado.</p>
+        </div>
+
+        <div class="equation-box">
+          <div class="eyebrow" data-i18n="econ.eqLabel">Identidad del Precio Piso y Corrida Bancaria</div>
+          <div class="equation-main">P_piso = (R_líquido + B_prestado) / S_total   |   R_líquido − (U × P_piso) ≥ 0.10 × ∑ V₀</div>
+          <p style="margin:0; color:var(--muted); font-size:0.93rem;" data-i18n="econ.eqDesc">
+            Donde R_líquido es el ETH físico disponible en bóveda, B_prestado es el principal activo respaldado por colateral inmovilizado y U es el suministro libre no bloqueado en préstamos. Incluso ante una redención simultánea del 100% del suministro libre, la bóveda mantiene un excedente líquido reservado para intereses y liquidaciones.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-i18n="econ.b1Title">Lanzamiento Justo (0% Pre-minado)</h3>
+            <p data-i18n="econ.b1Desc">Ninguna cuenta recibió tokens gratuitos. El génesis en el bloque 26592930 ancló 0.01 ETH (10 BALT) de forma permanente en 0x...dEaD a 0.001 ETH/BALT.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="econ.b2Title">ETH Nativo Puro</h3>
+            <p data-i18n="econ.b2Desc">Sin envoltorios, sin LSTs (wstETH/rETH) y sin stablecoins. Se elimina el riesgo de gobernanza, depeg o fallo de contratos de terceros.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="econ.b3Title">Composabilidad Limpia</h3>
+            <p data-i18n="econ.b3Desc">Transferencias ERC-20 con 0% de comisión. Sin ERC20Permit (ecrecover) para minimizar deuda criptográfica a largo plazo, y con funciones *For / *To listas para periféricos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Immutable Parameters -->
+    <section class="section" id="parameters">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="eyebrow" data-i18n="param.eyebrow">Constantes On-Chain</div>
+          <h2 data-i18n="param.title">Parámetros inmutables de Basaltum</h2>
+          <p data-i18n="param.desc">Grabados en el bytecode desplegado en Ethereum Mainnet. Ninguna llave ni votación puede modificar estos valores.</p>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="param.thMod">Módulo</th>
+                  <th data-i18n="param.thParam">Parámetro</th>
+                  <th data-i18n="param.thVal">Valor Mainnet</th>
+                  <th data-i18n="param.thNote">Regla técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="param.r1m">Génesis</td>
+                  <td class="mono">GENESIS_SEED_WEI</td>
+                  <td class="val">0.01 ETH</td>
+                  <td data-i18n="param.r1n">Acuñó 10 BALT iniciales a 0.001 ETH/BALT enviados a 0x...dEaD.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="param.r2m">Swap</td>
+                  <td class="mono">MINT_FEE / BURN_FEE</td>
+                  <td class="val">3.00% / 2.00%</td>
+                  <td data-i18n="param.r2n">Costo ida y vuelta de 4.94%. Define banda natural [0.98×, 1.0309×] del piso.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="param.r3m">Reparto</td>
+                  <td class="mono">RESERVE / STAKING</td>
+                  <td class="val">70% / 30%</td>
+                  <td data-i18n="param.r3n">Aplicado a swaps, intereses y liquidaciones. Con totalStaked == 0, 100% a reserva.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="param.r4m">Préstamos</td>
+                  <td class="mono">MAX_LTV_BPS</td>
+                  <td class="val">90.00% V₀</td>
+                  <td data-i18n="param.r4n">Principal en ETH nativo; 10% retenido en reserva líquida para interés y propina.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="param.r5m">Préstamos</td>
+                  <td class="mono">DAILY_INTEREST / DURATION</td>
+                  <td class="val">0.05%/d • 180d</td>
+                  <td data-i18n="param.r5n">Interés lineal por segundo (mínimo 1 día), topado en 9% V₀ por período renovable.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="param.r6m">Préstamos</td>
+                  <td class="mono">MIN_COLLATERAL_FLOOR_VALUE</td>
+                  <td class="val">0.50 ETH</td>
+                  <td data-i18n="param.r6n">Expresado en valor piso (wei). Garantiza propina mínima de 0.005 ETH por liquidación.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="param.r7m">Keepers</td>
+                  <td class="mono">KEEPER_TIP_BPS</td>
+                  <td class="val">1.00% V₀</td>
+                  <td data-i18n="param.r7n">Liquidación individual o en lote sin permisos tras vencer dueDate.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="param.r8m">Staking</td>
+                  <td class="mono">MIN_STAKE / DURATION</td>
+                  <td class="val">0.05 ETH • 7d</td>
+                  <td data-i18n="param.r8n">Flujo móvil continuo (escala 1e36). Barrido automático a reserva si el pool queda vacío.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security & Verification -->
+    <section class="section" id="security">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="eyebrow" data-i18n="sec.eyebrow">Seguridad y Verificación</div>
+          <h2 data-i18n="sec.title">No confíes: verifica el bytecode y las 11 invariantes</h2>
+          <p data-i18n="sec.desc">Validado con 29 suites unitarias y adversariales, 125,000 llamadas de fuzzing con estado sobre 11 invariantes y análisis estático con Slither (0 hallazgos críticos, altos o medios).</p>
+        </div>
+
+        <ul class="check-list" style="margin-bottom:24px;">
+          <li>
+            <span class="check-icon">✓</span>
+            <div><strong data-i18n="sec.i1t">Monotonicidad y solvencia física</strong><span data-i18n="sec.i1d">floorPrice(t+1) ≥ floorPrice(t) y balance físico de ETH ≥ backingReserve + stakingEthReserved en toda transición.</span></div>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <div><strong data-i18n="sec.i2t">Protección de reentrancia EIP-1153</strong><span data-i18n="sec.i2d">Patrón estricto CEI con ReentrancyGuardTransient verificado contra ataques en las 10 rutas de salida de ETH.</span></div>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <div><strong data-i18n="sec.i3t">Aislamiento de envíos forzados</strong><span data-i18n="sec.i3d">receive(), fallback() y transferencias de BALT hacia el propio contrato revierten; ETH forzado vía selfdestruct no altera el precio.</span></div>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <div><strong data-i18n="sec.i4t">Cero ETH atrapado en staking</strong><span data-i18n="sec.i4d">Al vaciarse totalStaked, el remanente no devengado y el polvo de redondeo regresan automáticamente al wei exacto a backingReserve.</span></div>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <div><strong data-i18n="sec.i5t">Migración y compatibilidad con contratos</strong><span data-i18n="sec.i5d">claimRewardsTo() y exitTo() evitan fondos retenidos en contratos sin receive() y habilitan migraciones atómicas de billetera.</span></div>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <div><strong data-i18n="sec.i6t">Interfaz 100% estática y sin backend</strong><span data-i18n="sec.i6d">Sin servidores propios, sin rastreadores, sin CDNs externos, con CSP estricto y espejo descentralizado vía IPFS / ENS.</span></div>
+          </li>
+        </ul>
+
+        <div class="verify-box">
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-k" data-i18n="ver.contract">Contrato (Mainnet)</span>
+              <span class="kv-v">0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k" data-i18n="ver.block">Bloque de despliegue</span>
+              <span class="kv-v">26592930</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k" data-i18n="ver.compiler">Compilador</span>
+              <span class="kv-v">solc 0.8.24 • EVM cancun • 200 runs</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k" data-i18n="ver.size">Bytecode Runtime</span>
+              <span class="kv-v">12,516 bytes (50% límite EIP-170)</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k" data-i18n="ver.ens">Acceso Descentralizado</span>
+              <span class="kv-v">basaltum.eth (ENS + IPFS)</span>
+            </div>
+          </div>
+
+          <div class="verify-links">
+            <a href="https://etherscan.io/address/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304#code" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="ver.btnEtherscan">Ver Código en Etherscan ↗</a>
+            <a href="https://repo.sourcify.dev/1/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="ver.btnSourcify">Ver Exact Match en Sourcify ↗</a>
+            <a href="./whitepaper.html" class="btn btn-secondary" data-i18n="ver.btnWp">Consultar Whitepaper Técnico Completo</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section">
+      <div class="wrap">
+        <div class="cta-banner">
+          <h2 data-i18n="cta.title">Interactúa directo con el contrato en Ethereum</h2>
+          <p data-i18n="cta.desc">Opera en modo solo lectura o conecta tu billetera para acuñar, quemar, tomar préstamos renovables, hacer staking en ETH o verificar la solvencia en tiempo real.</p>
+          <div class="hero-cta" style="margin-bottom:0;">
+            <a href="https://app.basaltum.org" class="btn btn-primary btn-lg" data-i18n="cta.btnApp">Abrir Panel (app.basaltum.org)</a>
+            <a href="./whitepaper.html" class="btn btn-secondary btn-lg" data-i18n="cta.btnWp">Leer Whitepaper</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <strong style="color:var(--text);">Basaltum (BALT)</strong>
+        <div style="margin-top:4px;" data-i18n="footer.desc">Protocolo autónomo, inmutable y sin custodios sobre Ethereum Mainnet. Licencia MIT.</div>
+        <div class="mono" style="margin-top:6px; font-size:0.76rem;">0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</div>
+      </div>
+      <div class="footer-links">
+        <a href="https://app.basaltum.org">app.basaltum.org</a>
+        <a href="./whitepaper.html" data-i18n="nav.whitepaper">Whitepaper</a>
+        <a href="./legal.html" data-i18n="nav.legal">Aviso Legal</a>
+        <a href="https://etherscan.io/address/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Etherscan</a>
+        <a href="https://repo.sourcify.dev/1/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Sourcify</a>
+        <a href="https://basaltum.eth.limo" target="_blank" rel="noopener noreferrer">basaltum.eth.limo</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

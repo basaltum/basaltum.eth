@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basaltum (BALT) — Technical & Economic Whitepaper</title>
+  <meta name="description" content="Official Technical and Economic Whitepaper for Basaltum (BALT) deployed on Ethereum Mainnet." />
+  <link rel="icon" href="./favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon-192.png" />
+  <link rel="stylesheet" href="./site.css" />
+  <script src="./site.js" defer></script>
+</head>
+<body data-page="whitepaper">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./" class="brand-link" aria-label="Basaltum">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#121722" stroke="#253047" stroke-width="2" />
+          <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+          <polygon points="32,20 42,26 42,38 32,44 22,38 22,26" fill="#f59e0b" />
+        </svg>
+        <span class="brand-name">Basaltum <span class="brand-ticker">BALT</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="./" data-i18n="nav.home">Inicio</a>
+        <a href="./#mechanisms" data-i18n="nav.mechanisms">Mecanismos</a>
+        <a href="./#parameters" data-i18n="nav.parameters">Parámetros</a>
+        <a href="./whitepaper.html" class="active" data-i18n="nav.whitepaper">Whitepaper</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-ghost" id="langToggle" aria-label="Switch language">ES | EN</button>
+        <button type="button" class="btn btn-ghost no-print" id="printWpBtn" data-i18n="wp.print">Imprimir / PDF</button>
+        <a href="https://app.basaltum.org" class="btn btn-primary" data-i18n="nav.launch">Abrir App</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap wp-layout">
+    <!-- Sidebar TOC -->
+    <aside class="wp-toc">
+      <div class="wp-toc-title" data-i18n="wp.tocTitle">Índice del Documento</div>
+      <ul data-lang-block="es">
+        <li><a href="#es-1">1. Resumen Ejecutivo y Tesis</a></li>
+        <li><a href="#es-2">2. Principios de Diseño</a></li>
+        <li><a href="#es-3">3. Modelo Económico y Contabilidad</a></li>
+        <li><a href="#es-4">4. Módulos Funcionales</a></li>
+        <li><a href="#es-5">5. Seguridad, Invariantes y MEV</a></li>
+        <li><a href="#es-6">6. Despliegue Mainnet y Métricas</a></li>
+      </ul>
+      <ul data-lang-block="en" class="hidden">
+        <li><a href="#en-1">1. Executive Summary & Thesis</a></li>
+        <li><a href="#en-2">2. Design Principles</a></li>
+        <li><a href="#en-3">3. Economic Model & Accounting</a></li>
+        <li><a href="#en-4">4. Core Functional Modules</a></li>
+        <li><a href="#en-5">5. Security, Invariants & MEV</a></li>
+        <li><a href="#en-6">6. Mainnet Deployment & Metrics</a></li>
+      </ul>
+    </aside>
+
+    <!-- Spanish Whitepaper -->
+    <article class="wp-article" data-lang-block="es">
+      <h1>Basaltum (BALT) — Whitepaper Técnico y Económico</h1>
+      <p class="wp-subtitle">Protocolo de Dinero Autónomo, Inmutable y Respaldado en ETH Nativo sobre Ethereum</p>
+
+      <div class="wp-meta-grid">
+        <div><strong>Contrato Oficial (Ethereum L1)</strong><span>0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</span></div>
+        <div><strong>Despliegue y Verificación</strong><span>Bloque 26592930 • Etherscan & Sourcify (Exact Match)</span></div>
+        <div><strong>Dominios Oficiales</strong><span>basaltum.org • app.basaltum.org • basaltum.eth (ENS)</span></div>
+        <div><strong>Compilación y Código</strong><span>Basaltum (BALT) v1.1 • Solidity 0.8.24 • EVM cancun • 12,516 bytes</span></div>
+      </div>
+
+      <h2 id="es-1">1. Resumen Ejecutivo y Tesis</h2>
+      <p>Muchos activos digitales fracasan por dos extremos opuestos: las cadenas independientes exigen validadores, infraestructura y presupuesto operativo permanente para subsistir, mientras que los tokens convencionales suelen carecer de liquidez garantizada, depender de llaves administrativas o perder todo soporte cuando se apaga la especulación.</p>
+      <p>Basaltum (BALT) propone un instrumento de dinero digital autónomo, inmutable y sin infraestructura backend obligatoria. Al desplegarse como un único contrato inteligente sin administrador sobre Ethereum Mainnet, hereda directamente la seguridad criptográfica y resistencia a la censura de la capa base. Una vez publicado on-chain, ninguna entidad —incluido su creador— puede pausarlo, alterar sus parámetros, cambiar el colateral ni bloquear el mercado.</p>
+      <ol>
+        <li><strong>Precio Piso estrictamente no decreciente:</strong> Cada unidad de BALT está respaldada por una bóveda de ETH nativo cuya razón contable de respaldo aumenta o se mantiene intacta en cada operación del protocolo.</li>
+        <li><strong>Liquidez perpetua sin intermediarios:</strong> El contrato actúa como emisor y comprador de último recurso mediante acuñación (<code>mint</code>) y quema (<code>burn</code>), permitiendo entrar o salir en cualquier bloque sin depender de libros de órdenes externos.</li>
+        <li><strong>Préstamos renovables sin oráculos ni liquidaciones por volatilidad:</strong> Cualquier tenedor puede obtener liquidez por el 90% del valor piso de sus BALT en ETH nativo, renovable indefinidamente pagando solo intereses, sin oráculos de precio ni liquidaciones por caídas de mercado.</li>
+        <li><strong>Rendimiento real en ETH y mantenimiento sin permisos:</strong> El protocolo distribuye ingresos reales en ETH (sin emisión inflacionaria) a los participantes de staking y remunera en ETH a cualquier operador externo (<em>keeper</em>) que liquide préstamos vencidos.</li>
+      </ol>
+
+      <h2 id="es-2">2. Principios de Diseño y Decisiones Arquitectónicas</h2>
+      <ul>
+        <li><strong>Inmutabilidad total:</strong> Sin proxies actualizables, sin <code>owner</code>, sin funciones de pausa ni listas negras.</li>
+        <li><strong>Cero dependencias externas:</strong> Sin oráculos (ni Chainlink ni TWAP), sin Liquid Staking Tokens (wstETH/rETH) y sin servidores centrales requeridos.</li>
+        <li><strong>Suministro elástico respaldado por demanda:</strong> Sin tope arbitrario (<em>hard cap</em>) y con 0% de emisión gratuita. El suministro crece solo cuando ingresa ETH y se contrae al quemarse BALT.</li>
+        <li><strong>Lanzamiento justo (0% pre-minado):</strong> Ninguna cuenta recibió tokens gratuitos. El constructor exigió una semilla génesis (desplegada en Mainnet con <strong>0.01 ETH</strong>, acuñando <strong>10 BALT</strong> a 0.001 ETH/BALT) enviada permanentemente a <code>0x000000000000000000000000000000000000dEaD</code>.</li>
+        <li><strong>Composabilidad ERC-20 limpia y superficie criptográfica mínima:</strong> Las transferencias estándar tienen 0% de comisión. Se omite intencionalmente <code>ERC20Permit</code> (<code>ecrecover</code>) para evitar dependencias permanentes de firmas ECDSA off-chain ante una futura transición post-cuántica de Ethereum, mientras <code>borrowFor()</code>, <code>stakeFor()</code>, <code>claimRewardsTo()</code> y <code>exitTo()</code> habilitan periféricos, tesorerías y migraciones sin custodia.</li>
+      </ul>
+
+      <h3>Alternativas descartadas y justificación</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Alternativa descartada</th><th>Motivo de descarte</th><th>Solución en Basaltum</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Blockchain propia o L2 base</td><td>Exigen infraestructura continua o dependen de secuenciadores/proxies actualizables.</td><td>Despliegue directo en Ethereum L1.</td></tr>
+            <tr><td>Respaldo en LSTs (wstETH, rETH)</td><td>Añade riesgo de contrato inteligente, gobernanza y depeg de terceros.</td><td>ETH nativo puro.</td></tr>
+            <tr><td>Minería clásica PoW</td><td>Ethereum ya asegura el consenso; emitir sin ETH diluiría el Precio Piso.</td><td><em>Keeper Mining</em> pagado en ETH real.</td></tr>
+            <tr><td>Bonding Curves / VRGDA</td><td>Separan precio de entrada del piso o introducen sensibilidad ante inactividad.</td><td>Prima fija (+3%) sobre el Precio Piso.</td></tr>
+            <tr><td>Hard Cap de suministro</td><td>Detendría el ingreso de nuevo respaldo y contraería el suministro tras cada quema.</td><td>Suministro elástico respaldado por ETH.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="es-3">3. Modelo Económico y Contabilidad Interna</h2>
+      <h3>3.1 Ecuación del Precio Piso y Transparencia Contable</h3>
+      <p>Basaltum no utiliza <code>address(this).balance</code> en sus cálculos de precio, aislando la contabilidad frente a envíos forzados de ETH (<code>selfdestruct</code> o recompensas de bloque). Toda la contabilidad se sostiene sobre variables internas segregadas: <code>backingReserve</code> (R_líquido), <code>totalBorrowed</code> (B_prestado), <code>stakingEthReserved</code> (S_staking), <code>totalAccruedRewards</code> (A_devengado) y <code>totalSupply</code> (S_total).</p>
+      <div class="wp-code">P_piso = (R_líquido + B_prestado) / S_total
+
+Sea U = S_total - C_bloqueado el suministro desbloqueado:
+R_líquido - (U × P_piso) = (C_bloqueado × P_piso) - B_prestado ≥ 0.10 × ∑_(i activos) V_(0,i)</div>
+      <p>En consecuencia, la reserva líquida disponible cubre en todo momento el valor piso completo de todos los tokens no bloqueados, incluso ante una redención simultánea de todo el suministro libre. Toda la aritmética usa <code>Math.mulDiv</code> (512 bits intermedios) redondeando <code>Floor</code> en salidas al usuario y <code>Ceil</code> en comisiones e intereses.</p>
+
+      <h3>3.2 Parámetros Inmutables Desplegados en Mainnet</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Módulo</th><th>Parámetro</th><th>Valor Mainnet</th><th>Nota Técnica</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Génesis</td><td class="mono">GENESIS_SEED_WEI</td><td class="val">0.01 ETH</td><td>Acuñó 10 BALT iniciales a 0.001 ETH/BALT en <code>0x...dEaD</code>.</td></tr>
+            <tr><td>Swap (Entrada)</td><td class="mono">MINT_FEE_BPS</td><td class="val">3.00% (300 bps)</td><td>Al enviar 1 ETH se acuñan 0.97 ETH en BALT a valor piso; 0.03 ETH al protocolo.</td></tr>
+            <tr><td>Swap (Salida)</td><td class="mono">BURN_FEE_BPS</td><td class="val">2.00% (200 bps)</td><td>Al quemar 1 ETH de valor piso se reciben 0.98 ETH. Costo ida y vuelta: 4.94%.</td></tr>
+            <tr><td>Reparto</td><td class="mono">RESERVE / STAKING</td><td class="val">70% / 30%</td><td>Uniforme en swaps, intereses y liquidaciones. Si <code>totalStaked == 0</code>, 100% a reserva.</td></tr>
+            <tr><td>Préstamos</td><td class="mono">MAX_LTV_BPS</td><td class="val">90.00% de V₀</td><td>Entrega 90% de V₀ en ETH nativo; retiene 10% en reserva líquida.</td></tr>
+            <tr><td>Préstamos</td><td class="mono">DAILY_INTEREST_BPS</td><td class="val">0.05% diario V₀</td><td>Lineal por segundo (mínimo 1 día). Equivale a ~20.28% APR simple sobre el principal.</td></tr>
+            <tr><td>Préstamos</td><td class="mono">MAX_LOAN_DURATION</td><td class="val">180 días</td><td>Interés topado en 9.00% de V₀ por período. Renovable indefinidamente vía <code>extendLoan()</code>.</td></tr>
+            <tr><td>Préstamos</td><td class="mono">MIN_COLLATERAL_FLOOR_VALUE</td><td class="val">0.50 ETH</td><td>Propina mínima de 0.005 ETH para el keeper (rentable típicamente hasta ~50 gwei individual y >100 gwei en lote).</td></tr>
+            <tr><td>Keepers</td><td class="mono">KEEPER_TIP_BPS</td><td class="val">1.00% de V₀</td><td>Presupuesto exacto: 90% principal + 9% interés máx. + 1% propina = 100% V₀.</td></tr>
+            <tr><td>Staking</td><td class="mono">MIN_STAKE_FLOOR_VALUE</td><td class="val">0.05 ETH</td><td>Encarece entradas oportunistas con pool vacío; <code>exit()</code> y <code>exitTo()</code> siempre permiten retiro total.</td></tr>
+            <tr><td>Staking</td><td class="mono">REWARDS_DURATION</td><td class="val">7 días (604,800 s)</td><td>Ventana móvil continua con <code>REWARD_PRECISION = 1e36</code> (vida media ~4.85 días bajo flujo continuo).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="es-4">4. Módulos Funcionales del Protocolo</h2>
+      <h3>4.1 Swap Integrado (mint y burn)</h3>
+      <p><code>mint(minTokensOut)</code> recibe ETH nativo, descuenta 3% (70/30) y emite BALT. <code>burn(tokenAmount, minEthOut)</code> quema BALT, descuenta 2% (70/30) y devuelve ETH. Ambas operaciones elevan <code>P_piso</code> y establecen una banda natural de arbitraje en DEXs externos:</p>
+      <div class="wp-code">[ 0.98 × P_piso , (1 / 0.97) × P_piso ≈ 1.0309 × P_piso ]</div>
+
+      <h3>4.2 Préstamos Renovables sin Oráculos</h3>
+      <p><code>borrow</code> y <code>borrowFor</code> bloquean el colateral sin requerir <code>approve()</code> previo, entregan el 90% de V₀ en ETH y empaquetan cada préstamo en 2 slots de storage. <code>extendLoan(loanId)</code> y <code>repay(loanId)</code> están abiertos a cualquier pagador hasta el segundo exacto de <code>dueDate</code>, reembolsando al wei exacto cualquier colchón de ETH enviado por demoras de mempool. Encadenando <code>mint → borrow → mint</code>, el multiplicador geométrico converge a:</p>
+      <div class="wp-code">M_piso  = 0.97 / (1 - (0.90 × 0.97)) ≈ 7.64×
+M_bruto = 1 / (1 - 0.873)            ≈ 7.87×</div>
+
+      <h3>4.3 Minería de Mantenimiento (Keeper Mining)</h3>
+      <p>Pasado <code>dueDate</code>, cualquier operador sin permisos puede ejecutar <code>liquidateExpiredLoan(loanId)</code> o <code>liquidateExpiredLoans(loanIds)</code>. El colateral se quema permanentemente, el keeper cobra el 1.00% de V₀, hasta el 2.70% de V₀ fluye al staking y al menos el 6.30% de V₀ permanece en <code>backingReserve</code> elevando <code>P_piso</code>. Un retraso temporal por picos de gas nunca crea deuda incobrable porque el interés está topado en 9% V₀ y el colateral ya está retenido.</p>
+      <p><code>getLiquidatableLoans(fromId, limit)</code> devuelve <code>(loanIds, totalTip, nextScanId, firstActiveId)</code>. Como <code>firstActiveId</code> puede quedar anclado si un préstamo antiguo se renueva indefinidamente, operadores de alto volumen complementan esta vista con un índice off-chain de eventos (<code>LoanOpened</code>, <code>LoanExtended</code>, <code>LoanRepaid</code>, <code>LoanLiquidated</code>).</p>
+
+      <h3>4.4 Staking de Rendimiento Real en ETH</h3>
+      <p>Contabilidad O(1) en ETH nativo sin bloqueo obligatorio, con <code>stakeFor(amount, beneficiary)</code> para contratos zap y <code>claimRewardsTo(recipient)</code> / <code>exitTo(recipient)</code> para evitar ETH retenido en contratos sin <code>receive()</code> y permitir migraciones atómicas de billetera. Entrar por 1 bloque (12 s) captura apenas <code>12 / 604800 ≈ 0.00198%</code> del stream. Cuando el último staker sale (<code>totalStaked == 0</code>), <code>_cancelIdleRewardStream()</code> barre inmediatamente <code>(stakingEthReserved - totalAccruedRewards)</code> de regreso a <code>backingReserve</code>, dejando exactamente 0 wei atrapados.</p>
+
+      <h2 id="es-5">5. Modelo de Seguridad, Invariantes y Análisis MEV</h2>
+      <h3>5.1 Las 11 Invariantes Verificadas</h3>
+      <ol>
+        <li><strong>Monotonicidad del Precio Piso:</strong> <code>P_piso(t + 1) ≥ P_piso(t)</code>.</li>
+        <li><strong>Solvencia física:</strong> <code>address(this).balance ≥ R_líquido + S_staking</code>.</li>
+        <li><strong>Resistencia a corrida bancaria:</strong> <code>R_líquido ≥ ⌊ ((S_total - C_bloqueado) × (R_líquido + B_prestado)) / S_total ⌋</code>.</li>
+        <li><strong>Consistencia de saldos del contrato:</strong> <code>balanceOf(address(this)) = totalStaked + C_bloqueado</code>.</li>
+        <li><strong>Cobertura de recompensas:</strong> <code>S_staking ≥ ∑_i earned(u_i)</code>.</li>
+        <li><strong>Reconstrucción de préstamos:</strong> <code>∑ principal_k = B_prestado</code> y <code>∑ collateral_k = C_bloqueado</code>.</li>
+        <li><strong>Reconstrucción de staking:</strong> <code>∑ stakedBalance(u_i) = totalStaked</code>.</li>
+        <li><strong>Conservación del suministro:</strong> <code>balanceOf(DEAD) + balanceOf(contract) + ∑ balanceOf(u_i) = S_total</code>.</li>
+        <li><strong>Cero streams huérfanos:</strong> <code>totalStaked = 0 ⇒ (rewardRate = 0 ∧ rewardDust = 0)</code>.</li>
+        <li><strong>Cero ETH atrapado en staking:</strong> <code>∑ accruedRewards(u_i) = A_devengado ≤ S_staking</code>, y con <code>totalStaked = 0</code>, <code>S_staking = A_devengado</code> al wei exacto.</li>
+        <li><strong>Colchón de liquidez para liquidaciones:</strong> <code>R_líquido ≥ ∑ [ keeperTip_k + stakingCut(maxInterest_k) ]</code>.</li>
+      </ol>
+
+      <h3>5.2 Vectores de Ataque y Consideraciones MEV</h3>
+      <ul>
+        <li><strong>Reentrancia:</strong> Patrón CEI + <code>ReentrancyGuardTransient</code> (EIP-1153), probado contra ataques en las 10 rutas de salida de ETH.</li>
+        <li><strong>Envíos accidentales y ETH forzado:</strong> <code>receive()</code>, <code>fallback()</code> y transferencias de BALT hacia el propio contrato revierten; ETH forzado vía <code>selfdestruct</code> queda aislado de la contabilidad.</li>
+        <li><strong>MEV sandwich en eventos altamente concentrados:</strong> Superar el costo ida y vuelta (4.94%) requiere un salto del piso mayor a +5.20% en un solo bloque (inviable en <code>mint()</code>). A precio piso constante exige una quema única >72.2%–78.8% del suministro o una liquidación concentrada >36.6%–45.2%. Si el piso se apreció sustancialmente (ej. 1.5×) y una posición grande vence por iliquidez temporal, quiebra externa o descuido, ese umbral desciende a ~11.7%–12.2% del suministro y los buscadores MEV pueden leer <code>dueDate</code> directamente on-chain. Basaltum acepta este <em>trade-off</em> para mantener un núcleo simple y libre de complejidad de <em>vesting</em>; ni la solvencia ni la monotonicidad del piso se ven comprometidas, y el keeper de referencia opera en lotes acotados (≤15 por defecto) vía RPCs privados con protección contra reverts (<code>TX_RPC_URL</code>) para preservar <em>liveness</em>.</li>
+        <li><strong>Entrada oportunista con <code>totalStaked == 0</code>:</strong> En etapas tempranas con el pool vacío, un staker puede depositar ≥0.05 ETH para capturar parte del flujo de 7 días hasta que otros participantes diluyan el rendimiento; no afecta la solvencia del protocolo.</li>
+      </ul>
+
+      <h2 id="es-6">6. Despliegue en Ethereum Mainnet y Métricas Verificadas</h2>
+      <div class="wp-code">Red:               Ethereum Mainnet (Chain ID 1)
+Contrato:          0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304
+Tx de despliegue:  0xbe5ab5700184722643e403566fddfca5000404886e51de22b47b3193907ff8ea
+Bloque:            26592930
+Bytecode runtime:  12,516 bytes (límite EIP-170: 24,576 bytes)
+Gas de despliegue: 2,903,151 gas (0.00139025 ETH a 0.479 gwei) + 0.01 ETH génesis
+Verificación:      Etherscan (Verified) & Sourcify (Exact Match runtime + creation)</div>
+      <ul>
+        <li><strong>Pruebas automatizadas:</strong> 29 / 29 tests unitarios, económicos y adversariales PASS + 11 / 11 invariantes PASS en 2,500 runs (125,000 llamadas con estado, 0 reverts).</li>
+        <li><strong>Análisis estático (Slither):</strong> 0 hallazgos críticos, altos o medios (16 avisos informativos revisados y documentados).</li>
+        <li><strong>Gas mediano (Foundry):</strong> <code>mint</code> 72.6k | <code>burn</code> 79.8k | <code>borrow</code> 148.3k | <code>borrowFor</code> 114.7k | <code>extendLoan</code> 68.7k | <code>repay</code> 97.3k | <code>stake</code> 98.1k | <code>unstake</code> 65.3k | <code>claimRewards</code> 26.2k | <code>exit</code> 26.3k | <code>liquidateExpiredLoan</code> 97.3k.</li>
+      </ul>
+
+      
+    </article>
+
+    <!-- English Whitepaper -->
+    <article class="wp-article hidden" data-lang-block="en">
+      <h1>Basaltum (BALT) — Technical & Economic Whitepaper</h1>
+      <p class="wp-subtitle">Autonomous, Immutable, Native-ETH-Backed Money Protocol on Ethereum</p>
+
+      <div class="wp-meta-grid">
+        <div><strong>Official Contract (Ethereum L1)</strong><span>0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</span></div>
+        <div><strong>Deployment & Verification</strong><span>Block 26592930 • Etherscan & Sourcify (Exact Match)</span></div>
+        <div><strong>Official Domains</strong><span>basaltum.org • app.basaltum.org • basaltum.eth (ENS)</span></div>
+        <div><strong>Compilation & Source</strong><span>Basaltum (BALT) v1.1 • Solidity 0.8.24 • EVM cancun • 12,516 bytes</span></div>
+      </div>
+
+      <h2 id="en-1">1. Executive Summary & Thesis</h2>
+      <p>Most digital assets fail at one of two extremes: standalone blockchains require validators, infrastructure, and permanent operating budgets to survive, while conventional tokens frequently lack guaranteed liquidity, rely on admin keys, or collapse once speculation fades.</p>
+      <p>Basaltum (BALT) introduces an autonomous, immutable digital money primitive with zero mandatory backend infrastructure. Deployed as a single ownerless smart contract on Ethereum Mainnet, it directly inherits Ethereum L1 cryptographic security and censorship resistance. Once live on-chain, no entity—including its deployer—can pause it, alter its parameters, swap its collateral, or halt redemptions.</p>
+      <ol>
+        <li><strong>Strictly non-decreasing Floor Price:</strong> Every BALT unit is backed by a native ETH vault whose accounting backing ratio stays flat or increases across every state transition.</li>
+        <li><strong>Perpetual last-resort liquidity:</strong> The contract acts as issuer and buyer of last resort via <code>mint</code> and <code>burn</code>, enabling entry or exit in any block without relying on external order books.</li>
+        <li><strong>Oracle-free renewable loans immune to market volatility:</strong> Any holder can borrow 90% of their BALT floor value in native ETH, renewable indefinitely by paying accrued interest, with zero price oracles and zero price-drop liquidations.</li>
+        <li><strong>Real ETH yield & permissionless maintenance:</strong> Protocol revenue is distributed in native ETH (zero token inflation) to stakers and rewards any external <em>keeper</em> in ETH for liquidating expired loans.</li>
+      </ol>
+
+      <h2 id="en-2">2. Design Principles & Architecture</h2>
+      <ul>
+        <li><strong>Complete immutability:</strong> No upgradeable proxies, no <code>owner</code>, no pause switch, and no blacklists.</li>
+        <li><strong>Zero external dependencies:</strong> No price oracles (Chainlink or TWAP), no Liquid Staking Tokens (wstETH/rETH), and no central servers.</li>
+        <li><strong>Demand-backed elastic supply:</strong> No arbitrary hard cap and 0% free emission. Supply expands only when native ETH enters and contracts when BALT is burned.</li>
+        <li><strong>Fair launch (0% pre-mine):</strong> No address received free tokens. Mainnet genesis anchored <strong>0.01 ETH</strong> (minting <strong>10 BALT</strong> at 0.001 ETH/BALT) permanently to <code>0x000000000000000000000000000000000000dEaD</code>.</li>
+        <li><strong>Clean ERC-20 composability & minimal cryptographic surface:</strong> Standard transfers carry 0% fee. <code>ERC20Permit</code> (<code>ecrecover</code>) is intentionally omitted to avoid permanent off-chain ECDSA signature assumptions in an immutable contract ahead of Ethereum's long-term post-quantum roadmap, while <code>borrowFor()</code>, <code>stakeFor()</code>, <code>claimRewardsTo()</code>, and <code>exitTo()</code> support non-custodial peripherals and single-transaction migrations.</li>
+      </ul>
+
+      <h2 id="en-3">3. Economic Model & Internal Accounting</h2>
+      <p>Basaltum never uses <code>address(this).balance</code> for pricing, insulating its accounting from forced ETH transfers (<code>selfdestruct</code> or block rewards). Internal state segregates <code>backingReserve</code> (R_liquid), <code>totalBorrowed</code> (B_borrowed), <code>stakingEthReserved</code> (S_staking), <code>totalAccruedRewards</code> (A_accrued), and <code>totalSupply</code> (S_total).</p>
+      <div class="wp-code">P_floor = (R_liquid + B_borrowed) / S_total
+
+Let U = S_total - C_locked be the unlocked supply:
+R_liquid - (U × P_floor) = (C_locked × P_floor) - B_borrowed ≥ 0.10 × ∑_(active i) V_(0,i)</div>
+      <p>Thus liquid ETH in the vault always covers 100% of the floor value of all unlocked tokens, even under a simultaneous redemption of all free supply. All calculations use 512-bit <code>Math.mulDiv</code>, rounding <code>Floor</code> on user outputs and <code>Ceil</code> on protocol fees and interest.</p>
+
+      <h3>Mainnet Immutable Parameters</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Module</th><th>Parameter</th><th>Mainnet Value</th><th>Technical Rule</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Genesis</td><td class="mono">GENESIS_SEED_WEI</td><td class="val">0.01 ETH</td><td>Minted 10 initial BALT at 0.001 ETH/BALT sent permanently to <code>0x...dEaD</code>.</td></tr>
+            <tr><td>Swap</td><td class="mono">MINT_FEE / BURN_FEE</td><td class="val">3.00% / 2.00%</td><td>4.94% round-trip cost. Establishes natural DEX band [0.98×, 1.0309×] of floor.</td></tr>
+            <tr><td>Split</td><td class="mono">RESERVE / STAKING</td><td class="val">70% / 30%</td><td>Uniform across swaps, interest, and liquidations. If <code>totalStaked == 0</code>, 100% to reserve.</td></tr>
+            <tr><td>Loans</td><td class="mono">MAX_LTV_BPS</td><td class="val">90.00% of V₀</td><td>Delivers 90% of initial floor value in native ETH; retains 10% in liquid reserve.</td></tr>
+            <tr><td>Loans</td><td class="mono">DAILY_INTEREST / TERM</td><td class="val">0.05%/day • 180d</td><td>Linear per second (1-day minimum), capped at 9% V₀ per renewable term (~20.28% simple APR on principal).</td></tr>
+            <tr><td>Loans</td><td class="mono">MIN_COLLATERAL_FLOOR_VALUE</td><td class="val">0.50 ETH</td><td>Guarantees a 0.005 ETH minimum keeper tip (typically profitable up to ~50 gwei solo and >100 gwei batched).</td></tr>
+            <tr><td>Keepers</td><td class="mono">KEEPER_TIP_BPS</td><td class="val">1.00% of V₀</td><td>Exact budget: 90% principal + 9% max interest + 1% keeper tip = 100% V₀.</td></tr>
+            <tr><td>Staking</td><td class="mono">MIN_STAKE / STREAM</td><td class="val">0.05 ETH • 7 days</td><td>Rolling 7-day stream (<code>1e36</code> precision); idle streams automatically sweep back to <code>backingReserve</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="en-4">4. Core Functional Modules</h2>
+      <ul>
+        <li><strong>Integrated Swap (<code>mint</code> / <code>burn</code>):</strong> 3% mint premium and 2% burn fee routed 70% to <code>backingReserve</code> and 30% to staking, raising <code>P_floor</code> on every trade.</li>
+        <li><strong>Oracle-Free Renewable Loans (<code>borrow</code>, <code>borrowFor</code>, <code>extendLoan</code>, <code>repay</code>):</strong> 2-slot packed loans with no prior <code>approve()</code> required. Any payer can extend or repay up to <code>dueDate</code> with exact-wei excess ETH refunds. Recursive looping (<code>mint → borrow → mint</code>) converges geometrically to ~7.64× floor exposure (~7.87× gross).</li>
+        <li><strong>Keeper Mining (<code>liquidateExpiredLoan</code> / <code>liquidateExpiredLoans</code>):</strong> Permissionless liquidation after <code>dueDate</code> permanently burns collateral, pays 1% V₀ to the keeper, routes up to 2.7% to staking, and leaves at least 6.3% in <code>backingReserve</code>. High-volume operators supplement <code>getLiquidatableLoans()</code> with an off-chain event index.</li>
+        <li><strong>Real-Yield ETH Staking (<code>stake</code>, <code>stakeFor</code>, <code>unstake</code>, <code>claimRewards</code>, <code>claimRewardsTo</code>, <code>exit</code>, <code>exitTo</code>):</strong> O(1) native ETH accounting with no lockup. Single-block JIT entry captures only ~0.00198% of the 7-day stream. When <code>totalStaked == 0</code>, unallocated stream balance and rounding dust sweep immediately back to <code>backingReserve</code> (0 wei trapped).</li>
+      </ul>
+
+      <h2 id="en-5">5. Security Model, Invariants & MEV Considerations</h2>
+      <p>The protocol enforces <strong>11 formal invariants</strong> verified across 125,000 stateful fuzz calls (0 reverts): floor price monotonicity, physical ETH solvency, bank-run coverage, contract token balance consistency, reward coverage, loan & staking accounting reconstruction, supply conservation, zero orphan streams, zero trapped staking ETH, and liquidation liquidity buffer.</p>
+      <div class="wp-callout">
+        <strong>MEV Trade-off Transparency:</strong> Atomic sandwich arbitrage requires a single-block floor jump exceeding +5.20% (impossible on <code>mint</code>). At constant floor price this requires burning >72.2%–78.8% of supply or liquidating >36.6%–45.2% in one block. If the floor appreciates significantly (e.g. 1.5×) and a large borrower misses expiry due to illiquidity, insolvency, or oversight, the threshold drops to ~11.7%–12.2% and MEV searchers can read <code>dueDate</code> directly on-chain. Basaltum accepts this trade-off to keep the core contract minimal and free of liquidation-vesting complexity; solvency and floor monotonicity remain intact in all cases.
+      </div>
+
+      <h2 id="en-6">6. Mainnet Deployment & Verified Metrics</h2>
+      <div class="wp-code">Network:           Ethereum Mainnet (Chain ID 1)
+Contract:          0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304
+Deployment Tx:     0xbe5ab5700184722643e403566fddfca5000404886e51de22b47b3193907ff8ea
+Block:             26592930
+Runtime Bytecode:  12,516 bytes (EIP-170 limit: 24,576 bytes)
+Deploy Cost:       2,903,151 gas (0.00139025 ETH @ 0.479 gwei) + 0.01 ETH genesis seed
+Verification:      Etherscan (Verified) & Sourcify (Exact Match runtime + creation)</div>
+      <p>Test suite status: 29/29 unit, economic, deployment, and adversarial tests PASS (including 10-path EIP-1153 reentrancy suite); 11/11 invariants PASS across 2,500 runs (125,000 calls); Slither static analysis: 0 critical, high, or medium findings.</p>
+
+      
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <strong style="color:var(--text);">Basaltum (BALT)</strong>
+        <div style="margin-top:4px;" data-i18n="footer.desc">Protocolo autónomo, inmutable y sin custodios sobre Ethereum Mainnet. Licencia MIT.</div>
+        <div class="mono" style="margin-top:6px; font-size:0.76rem;">0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</div>
+      </div>
+      <div class="footer-links">
+        <a href="./" data-i18n="nav.home">Inicio</a>
+        <a href="https://app.basaltum.org">app.basaltum.org</a>
+        <a href="./legal.html" data-i18n="nav.legal">Aviso Legal</a>
+        <a href="https://etherscan.io/address/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Etherscan</a>
+        <a href="https://repo.sourcify.dev/1/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Sourcify</a>
+        <a href="https://basaltum.eth.limo" target="_blank" rel="noopener noreferrer">basaltum.eth.limo</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

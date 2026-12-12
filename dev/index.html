@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basaltum (BALT) — Dev Lab (Anvil)</title>
+  <link rel="icon" href="../frontend/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="../frontend/favicon-96.png" />
+  <link rel="icon" type="image/svg+xml" href="../frontend/favicon.svg" />
+  <link rel="stylesheet" href="../frontend/styles.css" />
+  <script src="../frontend/ethers.umd.min.js"></script>
+  <script src="../frontend/i18n.js"></script>
+  <script src="../frontend/calculator.js"></script>
+  <script src="../frontend/multicall.js"></script>
+</head>
+<body>
+  <div class="container wide">
+    <div id="banner" class="banner hidden"></div>
+
+    <!-- CABECERA DEV -->
+    <header>
+      <div class="brand">
+        <div>
+          <h1>Basaltum <span style="color:var(--accent)">(BALT)</span> <span class="badge warn">DEV LAB</span></h1>
+          <div class="brand-sub" data-i18n="subtitleDev">Laboratorio Privado Anvil • Simulador y Consola de Pruebas</div>
+        </div>
+        <span id="connStatus" class="badge err">-</span>
+        <span id="txBusyBadge" class="badge warn hidden" data-i18n="txPending">Tx pendiente...</span>
+      </div>
+
+      <div class="conn-bar">
+        <div class="field">
+          <label data-i18n="devModeLabel">Modo de Conexión</label>
+          <select id="connMode">
+            <option value="anvil" data-i18n="devModeAnvil">Anvil Local (RPC)</option>
+            <option value="wallet" data-i18n="devModeWallet">MetaMask / Rabby (EIP-1193)</option>
+          </select>
+        </div>
+        <div class="field" id="rpcField">
+          <label data-i18n="devRpcLabel">RPC Anvil</label>
+          <input id="rpcUrl" type="text" value="http://127.0.0.1:8545" style="width:185px; max-width:100%" />
+        </div>
+        <div class="field">
+          <label data-i18n="devContractLabel">Contrato Basaltum</label>
+          <input id="contractAddr" type="text" value="0x5FbDB2315678afecb367f032d93F642f64180aa3" style="width:355px; max-width:100%" />
+        </div>
+        <button id="btnConnect" data-i18n="devConnectBtn">Conectar</button>
+        <button id="btnRefresh" class="sec sm" data-i18n="refresh">Refrescar</button>
+        <button id="langToggle" class="sec sm">ES | EN</button>
+      </div>
+    </header>
+
+    <!-- ACTORES ANVIL Y RELOJ EVM -->
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span id="accountCardTitle" data-i18n="devAccountTitle">Cuenta Activa (Anvil)</span>
+          <span id="chainBadge" class="badge">Chain: -</span>
+        </h2>
+
+        <div id="anvilAccountWrap" class="field" style="margin-bottom:10px;">
+          <label data-i18n="devSelectActor">Cambiar actor Anvil</label>
+          <select id="accountSelect"></select>
+        </div>
+
+        <div id="walletAccountWrap" class="note hidden" style="margin-top:0; margin-bottom:10px;">
+          <span data-i18n="devWalletConnected">Billetera conectada:</span>
+          <strong id="walletAddrDisplay" class="mono" style="color:var(--text)">-</strong>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat">
+            <div class="k" data-i18n="devEthBal">ETH Disponible</div>
+            <div id="userEth" class="v">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="devBaltBal">BALT Libre</div>
+            <div id="userBalt" class="v">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="devStakedBal">BALT en Staking</div>
+            <div id="userStaked" class="v">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="anvilTimeCard">
+        <h2>
+          <span data-i18n="devTimeTitle">Reloj EVM (Anvil Time Travel)</span>
+          <span id="blockTimeBadge" class="badge">-</span>
+        </h2>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="sec sm tx-btn" data-jump="86400" data-i18n="devDay1">+1 día</button>
+          <button class="sec sm tx-btn" data-jump="172800" data-i18n="devDay2">+2 días</button>
+          <button class="sec sm tx-btn" data-jump="604800" data-i18n="devDay7">+7 días</button>
+          <button class="sec sm tx-btn" data-jump="15465600" data-i18n="devDay179">+179 días</button>
+          <button class="sec sm tx-btn" data-jump="15638400" data-i18n="devDay181">+181 días</button>
+        </div>
+        <div class="input-group">
+          <input id="customDays" type="text" inputmode="decimal" data-i18n-placeholder="devCustomDaysPlaceholder" />
+          <button id="btnAdvanceCustom" class="sec tx-btn" data-i18n="devAdvanceBtn">Adelantar días</button>
+        </div>
+        <div class="note" style="margin-bottom:0;" data-i18n="devTimeHint"></div>
+      </div>
+    </div>
+
+    <!-- SOLVENCIA RESUMIDA PERMANENTE -->
+    <div class="card">
+      <h2>
+        <span data-i18n="solvencyTitle">Prueba de Solvencia en Vivo</span>
+        <span id="solvencyBadge" class="badge">-</span>
+      </h2>
+      <div class="grid-4">
+        <div class="stat">
+          <div class="k" data-i18n="mFloorLabel">Precio Piso Contable</div>
+          <div id="mFloor" class="v" style="color:var(--accent)">-</div>
+          <div id="mSupply" class="sub">-</div>
+        </div>
+        <div class="stat">
+          <div class="k" data-i18n="mTotalBackingLabel">Respaldo Contable Total</div>
+          <div id="mTotalBacking" class="v">-</div>
+          <div id="mLiquidVsBorrowed" class="sub">-</div>
+        </div>
+        <div class="stat">
+          <div class="k" data-i18n="mPhysicalLabel">Balance Físico vs Obligaciones</div>
+          <div id="mPhysical" class="v">-</div>
+          <div id="mObligations" class="sub">-</div>
+        </div>
+        <div class="stat">
+          <div class="k" data-i18n="mBankRunLabel">Cobertura Corrida Bancaria</div>
+          <div id="mBankRun" class="v">-</div>
+          <div id="mBankRunSub" class="sub">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTANAS DE OPERACION -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="swap" data-i18n="tabSwap">Swap</button>
+      <button class="tab-btn" data-tab="loans" data-i18n="tabLoans">Préstamos</button>
+      <button class="tab-btn" data-tab="staking" data-i18n="tabStaking">Staking</button>
+      <button class="tab-btn" data-tab="keeper" data-i18n="keeperTitle">Keepers</button>
+      <button class="tab-btn" data-tab="simulator" data-i18n="tabSimulator">Simulador</button>
+    </nav>
+
+    <section id="tab-swap" class="tab-panel active">
+      <div class="card">
+        <h2><span data-i18n="swapTitle">Swap Integrado</span></h2>
+        <div class="field" style="margin-bottom:12px;">
+          <label data-i18n="slippageLabel">Slippage (%)</label>
+          <input id="slippagePct" type="text" inputmode="decimal" value="0.5" style="width:120px" />
+        </div>
+        <div class="grid-2">
+          <div class="stat">
+            <div class="field">
+              <label data-i18n="mintLabel">Acuñar BALT</label>
+              <div class="input-group">
+                <input id="mintEthIn" type="text" inputmode="decimal" data-i18n-placeholder="mintPlaceholder" />
+                <button id="btnMint" class="tx-btn" data-i18n="mintBtn">Mint</button>
+              </div>
+              <div class="pct-bar">
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="25">25%</button>
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="50">50%</button>
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="75">75%</button>
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="100">MAX</button>
+              </div>
+            </div>
+            <div id="mintPreview" class="sub" style="margin-top:8px;">-</div>
+          </div>
+          <div class="stat">
+            <div class="field">
+              <label data-i18n="burnLabel">Quemar BALT</label>
+              <div class="input-group">
+                <input id="burnBaltIn" type="text" inputmode="decimal" data-i18n-placeholder="burnPlaceholder" />
+                <button id="btnBurn" class="red tx-btn" data-i18n="burnBtn">Burn</button>
+              </div>
+              <div class="pct-bar">
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="25">25%</button>
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="50">50%</button>
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="75">75%</button>
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="100">MAX</button>
+              </div>
+            </div>
+            <div id="burnPreview" class="sub" style="margin-top:8px;">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-loans" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span data-i18n="loansTitle">Préstamos</span>
+          <span id="minColBadge" class="badge">-</span>
+        </h2>
+        <div class="note" data-i18n-html="loansNoteHtml"></div>
+        <div style="margin-bottom:8px;">
+          <div class="row">
+            <div class="input-group" style="flex:1; min-width:0; width:100%;">
+              <input id="borrowIn" type="text" inputmode="decimal" />
+              <button id="btnBorrow" class="tx-btn" data-i18n="borrowBtn">Abrir Préstamo</button>
+            </div>
+            <span id="borrowPreview" class="mono" style="font-size:0.8rem; color:var(--muted);">-</span>
+          </div>
+          <div class="pct-bar">
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="25">25%</button>
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="50">50%</button>
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="75">75%</button>
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="100">MAX</button>
+          </div>
+        </div>
+        <div class="row-between" style="margin-bottom:12px;">
+          <details>
+            <summary data-i18n="advBorrowFor">Avanzado: borrowFor</summary>
+            <input id="borrowBeneficiary" type="text" data-i18n-placeholder="beneficiaryPlaceholder" style="width:100%; max-width:440px; margin-top:6px;" />
+          </details>
+          <label class="row" style="gap:6px; font-size:0.82rem; color:var(--muted); cursor:pointer;">
+            <input id="filterMyLoans" type="checkbox" />
+            <span data-i18n="onlyMyLoans">Solo mis préstamos</span>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thId">ID</th>
+                <th data-i18n="thBorrower">Prestatario</th>
+                <th data-i18n="thCollateral">Colateral</th>
+                <th data-i18n="thPrincipal">Principal</th>
+                <th data-i18n="thInterest">Interés</th>
+                <th data-i18n="thTotalDue">Total</th>
+                <th data-i18n="thStatus">Estado</th>
+                <th data-i18n="thActions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="loansBody"></tbody>
+          </table>
+        </div>
+        <div id="loansPagination" class="row-between hidden" style="margin-top:12px; font-size:0.8rem; color:var(--muted);">
+          <div id="loansPageWrap" class="row" style="gap:6px;">
+            <button id="btnLoansPrevPage" class="sec sm" data-i18n="prevPage">← Anterior</button>
+            <span id="loansPageInfo" class="mono">-</span>
+            <button id="btnLoansNextPage" class="sec sm" data-i18n="nextPage">Siguiente →</button>
+          </div>
+          <div id="loansWindowWrap" class="row hidden" style="gap:6px;">
+            <span id="loansWindowInfo" class="mono">-</span>
+            <button id="btnLoansOlderWin" class="sec sm" data-i18n="olderIds">← IDs anteriores</button>
+            <button id="btnLoansNewerWin" class="sec sm" data-i18n="newerIds">IDs recientes →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-staking" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span data-i18n="stakingTitle">Staking</span>
+          <span id="streamBadge" class="badge">-</span>
+        </h2>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="stat">
+            <div class="k" data-i18n="earnedLabel">Recompensa Acumulada</div>
+            <div id="userEarned" class="v" style="color:var(--green)">-</div>
+            <div id="userShare" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="poolLabel">Pool Global</div>
+            <div id="mTotalStaked" class="v">-</div>
+            <div id="mStakingEth" class="sub">-</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field">
+            <label data-i18n="stakeLabel">Stake</label>
+            <div class="input-group">
+              <input id="stakeIn" type="text" inputmode="decimal" data-i18n-placeholder="stakePlaceholder" />
+              <button id="btnStake" class="green tx-btn" data-i18n="stakeBtn">Stake</button>
+            </div>
+            <div class="pct-bar">
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="25">25%</button>
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="50">50%</button>
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="75">75%</button>
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="100">MAX</button>
+            </div>
+            <details>
+              <summary data-i18n="advStakeFor">Avanzado: stakeFor</summary>
+              <input id="stakeBeneficiary" type="text" data-i18n-placeholder="beneficiaryPlaceholder" style="width:100%; margin-top:6px;" />
+            </details>
+          </div>
+          <div class="field">
+            <label data-i18n="unstakeLabel">Unstake</label>
+            <div class="input-group">
+              <input id="unstakeIn" type="text" inputmode="decimal" data-i18n-placeholder="unstakePlaceholder" />
+              <button id="btnUnstake" class="sec tx-btn" data-i18n="unstakeBtn">Unstake</button>
+            </div>
+            <div class="pct-bar">
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="25">25%</button>
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="50">50%</button>
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="75">75%</button>
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="100">MAX</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnClaim" class="tx-btn" data-i18n="claimBtn">Cobrar ETH</button>
+          <button id="btnExit" class="sec tx-btn" data-i18n="exitBtn">Exit</button>
+        </div>
+
+        <details style="margin-top:10px;">
+          <summary data-i18n="advStakingTo">Avanzado: enviar a otro destinatario (claimRewardsTo / exitTo)</summary>
+          <input id="stakingRecipient" type="text" data-i18n-placeholder="beneficiaryPlaceholder" placeholder="0x... (opcional)" style="width:100%; max-width:440px; margin-top:6px;" />
+        </details>
+      </div>
+    </section>
+
+    <section id="tab-keeper" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span data-i18n="keeperTitle">Keepers</span>
+          <span id="keeperWatermark" class="badge">-</span>
+        </h2>
+        <div class="row-between">
+          <div>
+            <span style="color:var(--muted);font-size:0.85rem;" data-i18n="keeperExpired">Préstamos vencidos:</span>
+            <strong id="keeperIds" class="mono">-</strong>
+            <span style="color:var(--muted);font-size:0.85rem;margin-left:14px;" data-i18n="keeperTip">Propina estimada:</span>
+            <strong id="keeperTip" class="mono" style="color:var(--green)">-</strong>
+          </div>
+          <button id="btnBatchLiq" class="green tx-btn" disabled>-</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-simulator" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span data-i18n="simTitle">Calculadora Visual de Looping</span>
+          <span class="badge blue" data-i18n="simBadge">Techo teórico: 7.64× piso (7.87× bruto)</span>
+        </h2>
+        <div class="note" style="margin-top:0;" data-i18n="simNote"></div>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="field">
+            <label data-i18n="simInitEth">Capital inicial (ETH)</label>
+            <input id="loopEthIn" type="text" inputmode="decimal" value="5" />
+          </div>
+          <div class="field">
+            <label><span data-i18n="simLoops">Vueltas:</span> <strong id="loopCountVal" class="mono" style="color:var(--accent)">5</strong></label>
+            <input id="loopCount" type="range" min="1" max="10" step="1" value="5" />
+          </div>
+          <div class="field">
+            <label data-i18n="simDays">Horizonte (días)</label>
+            <input id="loopDays" type="text" inputmode="decimal" value="180" />
+          </div>
+          <div class="field">
+            <label data-i18n="simGrowth">Crecimiento (%)</label>
+            <input id="loopGrowthPct" type="text" inputmode="decimal" value="25" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <label class="row" style="gap:6px; font-size:0.82rem; color:var(--muted); cursor:pointer;">
+            <input id="loopRemintLast" type="checkbox" checked />
+            <span data-i18n="simRemintLast">Re-acuñar último principal</span>
+          </label>
+          <span id="loopMinWarn" class="badge warn hidden"></span>
+        </div>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div class="stat"><div class="k" data-i18n="simExposure"></div><div id="lpExposure" class="v" style="color:var(--accent)">-</div><div id="lpMult" class="sub">-</div></div>
+          <div class="stat"><div class="k" data-i18n="simDebt"></div><div id="lpDebt" class="v">-</div><div id="lpInterest" class="sub">-</div></div>
+          <div class="stat"><div class="k" data-i18n="simBreakeven"></div><div id="lpBreakeven" class="v" style="color:var(--blue)">-</div><div id="lpFees" class="sub">-</div></div>
+          <div class="stat"><div class="k" data-i18n="simPnl"></div><div id="lpPnl" class="v">-</div><div id="lpRoi" class="sub">-</div></div>
+        </div>
+        <div style="font-size:0.76rem; color:var(--muted);" class="row-between">
+          <span data-i18n="simBarTitle"></span>
+          <span id="lpBarLegend" class="mono">-</span>
+        </div>
+        <div class="bar-track">
+          <div id="barEq" class="bar-seg-eq" style="width:20%"></div>
+          <div id="barDebt" class="bar-seg-debt" style="width:70%"></div>
+          <div id="barFee" class="bar-seg-fee" style="width:10%"></div>
+        </div>
+        <details>
+          <summary data-i18n="simDetails"></summary>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="simThStep"></th>
+                  <th data-i18n="simThEthIn"></th>
+                  <th data-i18n="simThFee"></th>
+                  <th data-i18n="simThFloor"></th>
+                  <th data-i18n="simThBalt"></th>
+                  <th data-i18n="simThBorrowed"></th>
+                </tr>
+              </thead>
+              <tbody id="loopTableBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- REGISTRO DE LOGS DEV -->
+    <div class="card">
+      <h2>
+        <span data-i18n="devLogTitle">Registro de Operaciones y Eventos</span>
+        <button id="btnClearLog" class="sec sm" data-i18n="devClearLog">Limpiar</button>
+      </h2>
+      <div id="logBox"></div>
+    </div>
+  </div>
+
+  <script src="./anvil.js"></script>
+</body>
+</html>

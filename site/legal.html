@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basaltum (BALT) — Legal Notice & Risk Disclosure</title>
+  <meta name="description" content="Legal notice, MIT open-source terms, non-custodial interface disclaimer, and technical risk disclosure for Basaltum (BALT) on Ethereum Mainnet." />
+  <link rel="icon" href="./favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon-192.png" />
+  <link rel="stylesheet" href="./site.css" />
+  <script src="./site.js" defer></script>
+</head>
+<body data-page="legal">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./" class="brand-link" aria-label="Basaltum">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#121722" stroke="#253047" stroke-width="2" />
+          <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+          <polygon points="32,20 42,26 42,38 32,44 22,38 22,26" fill="#f59e0b" />
+        </svg>
+        <span class="brand-name">Basaltum <span class="brand-ticker">BALT</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="./" data-i18n="nav.home">Inicio</a>
+        <a href="./#mechanisms" data-i18n="nav.mechanisms">Mecanismos</a>
+        <a href="./#parameters" data-i18n="nav.parameters">Parámetros</a>
+        <a href="./whitepaper.html" data-i18n="nav.whitepaper">Whitepaper</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-ghost" id="langToggle" aria-label="Switch language">ES | EN</button>
+        <a href="https://app.basaltum.org" class="btn btn-primary" data-i18n="nav.launch">Abrir App</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap wp-layout">
+    <aside class="wp-toc">
+      <div class="wp-toc-title" data-i18n="wp.tocTitle">Índice del Documento</div>
+      <ul data-lang-block="es">
+        <li><a href="#es-l1">1. Protocolo Autónomo y Licencia MIT</a></li>
+        <li><a href="#es-l2">2. Interfaz Estática y No Custodial</a></li>
+        <li><a href="#es-l3">3. Sin Asesoramiento Financiero ni Legal</a></li>
+        <li><a href="#es-l4">4. Divulgación de Riesgos</a></li>
+        <li><a href="#es-l5">5. Privacidad y Cero Rastreo</a></li>
+        <li><a href="#es-l6">6. Limitación de Responsabilidad</a></li>
+      </ul>
+      <ul data-lang-block="en" class="hidden">
+        <li><a href="#en-l1">1. Autonomous Protocol & MIT License</a></li>
+        <li><a href="#en-l2">2. Static Non-Custodial Interface</a></li>
+        <li><a href="#en-l3">3. No Financial, Legal, or Tax Advice</a></li>
+        <li><a href="#en-l4">4. Risk Disclosure</a></li>
+        <li><a href="#en-l5">5. Privacy & Zero Tracking</a></li>
+        <li><a href="#en-l6">6. Limitation of Liability</a></li>
+      </ul>
+    </aside>
+
+    <!-- Spanish Legal Notice -->
+    <article class="wp-article" data-lang-block="es">
+      <h1>Aviso Legal y Divulgación de Riesgos</h1>
+      <p class="wp-subtitle">Términos de uso informativo de la interfaz estática de Basaltum (BALT) y reconocimiento de riesgos on-chain.</p>
+
+      <div class="wp-meta-grid">
+        <div><strong>Contrato Inmutable (Ethereum L1)</strong><span>0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</span></div>
+        <div><strong>Licencia del Software</strong><span>MIT License — Software de código abierto</span></div>
+      </div>
+
+      <h2 id="es-l1">1. Protocolo Autónomo y Licencia MIT</h2>
+      <p>Basaltum (BALT) es un contrato inteligente autónomo, público e inmutable desplegado en Ethereum Mainnet. No existe empresa administradora, entidad emisora central, llave de propietario (<code>owner</code>), función de pausa ni mecanismo de gobernanza capaz de alterar sus reglas o bloquear direcciones.</p>
+      <p>Tanto el código fuente del contrato verificado on-chain como esta interfaz web estática se distribuyen como software libre bajo la <strong>Licencia MIT</strong>, entregados <em>«tal cual» («AS IS»)</em>, sin garantías expresas ni implícitas de comerciabilidad, idoneidad para un propósito particular ni ausencia de errores.</p>
+
+      <h2 id="es-l2">2. Interfaz Estática y No Custodial</h2>
+      <p>Los dominios <code>basaltum.org</code>, <code>app.basaltum.org</code> y su espejo descentralizado en IPFS (<code>basaltum.eth</code>) son únicamente interfaces web estáticas de lectura y construcción de transacciones que se ejecutan en el navegador del usuario.</p>
+      <ul>
+        <li>No custodian fondos, claves privadas ni frases semilla.</li>
+        <li>No actúan como intermediario financiero, corredor, custodio ni casa de cambio.</li>
+        <li>No pueden revertir, cancelar, pausar ni modificar transacciones confirmadas en Ethereum.</li>
+        <li>Cualquier usuario puede interactuar directamente con el contrato mediante Etherscan, Sourcify, herramientas CLI (como Foundry) o su propio nodo local sin utilizar esta interfaz.</li>
+      </ul>
+
+      <h2 id="es-l3">3. Sin Asesoramiento Financiero, Legal ni Fiscal</h2>
+      <p>Todo el contenido publicado en este sitio —incluidos textos, ecuaciones, simuladores, métricas leídas de la blockchain y el Whitepaper— tiene fines estrictamente informativos y técnicos. Nada aquí constituye asesoramiento financiero, recomendación de inversión, oferta pública de valores ni asesoramiento legal o tributario.</p>
+      <p>Cada usuario es el único responsable de auditar o comprender el código antes de interactuar con el contrato y de verificar el cumplimiento de las leyes y obligaciones fiscales aplicables en su jurisdicción.</p>
+
+      <h2 id="es-l4">4. Divulgación de Riesgos</h2>
+      <p>Interactuar con contratos inteligentes y activos digitales conlleva riesgos relevantes que pueden ocasionar la pérdida parcial o total del capital aportado:</p>
+      <ul>
+        <li><strong>Riesgo de contrato inteligente e inmutabilidad:</strong> Aunque el contrato fue sometido a pruebas unitarias, fuzzing de invariantes y análisis estático, ningún software es infalible. Por ser inmutable, cualquier vulnerabilidad imprevista no podría parchearse ni revertirse.</li>
+        <li><strong>Riesgo de mercado y volatilidad de ETH:</strong> El Precio Piso contable de BALT está denominado en ETH nativo, no en moneda fiduciaria. Una caída en el valor de mercado de ETH impacta directamente el valor expresado en dólares u otras divisas.</li>
+        <li><strong>Riesgo de préstamos y liquidación por vencimiento:</strong> Aunque no existen liquidaciones por caída de precio, si un préstamo supera su fecha de vencimiento (<code>dueDate</code>) sin ser renovado ni repagado, cualquier tercero puede liquidarlo de forma inmediata e irreversible, quemando el colateral.</li>
+        <li><strong>Riesgo de red Ethereum, gas y MEV:</strong> La congestión en L1, comisiones elevadas de gas, demoras de mempool, fallos en proveedores RPC públicos o reordenamiento MEV pueden retrasar, encarecer o hacer revertir transacciones.</li>
+        <li><strong>Riesgo de autocustodia y seguridad local:</strong> La pérdida de claves privadas, errores al firmar transacciones o dispositivos comprometidos son irreversibles y responsabilidad exclusiva del usuario.</li>
+      </ul>
+
+      <h2 id="es-l5">5. Privacidad y Cero Rastreo</h2>
+      <p>Esta interfaz estática no tiene servidor backend propio, no solicita registros ni datos personales, no utiliza cookies de seguimiento ni scripts de analítica o publicidad de terceros. Únicamente guarda localmente en el navegador preferencias técnicas básicas (como el idioma seleccionado o un RPC personalizado).</p>
+      <p>Al consultar métricas o enviar transacciones, el navegador se comunica directamente con proveedores RPC públicos (o el nodo que configure el usuario), así como con la red de distribución estática (Cloudflare o gateways IPFS), los cuales operan bajo sus propias políticas técnicas y de privacidad.</p>
+
+      <h2 id="es-l6">6. Limitación de Responsabilidad</h2>
+      <div class="wp-callout">
+        En la máxima medida permitida por la legislación aplicable, los autores, colaboradores y mantenedores de la interfaz no serán responsables por daños directos, indirectos, incidentales o consecuentes —incluyendo pérdida de fondos, lucro cesante o fallos de red— derivados del uso o imposibilidad de uso del protocolo Basaltum o de esta interfaz web.
+      </div>
+    </article>
+
+    <!-- English Legal Notice -->
+    <article class="wp-article hidden" data-lang-block="en">
+      <h1>Legal Notice & Risk Disclosure</h1>
+      <p class="wp-subtitle">Informational terms for the Basaltum (BALT) static web interface and on-chain risk acknowledgment.</p>
+
+      <div class="wp-meta-grid">
+        <div><strong>Immutable Contract (Ethereum L1)</strong><span>0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</span></div>
+        <div><strong>Software License</strong><span>MIT License — Open-source software</span></div>
+      </div>
+
+      <h2 id="en-l1">1. Autonomous Protocol & MIT License</h2>
+      <p>Basaltum (BALT) is an autonomous, public, immutable smart contract deployed on Ethereum Mainnet. There is no operating company, central issuer, administrator key (<code>owner</code>), pause switch, or governance mechanism capable of changing its rules or restricting addresses.</p>
+      <p>Both the on-chain verified smart contract source code and this static web interface are published as open-source software under the <strong>MIT License</strong>, provided <em>"AS IS"</em> without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement.</p>
+
+      <h2 id="en-l2">2. Static Non-Custodial Interface</h2>
+      <p>The domains <code>basaltum.org</code>, <code>app.basaltum.org</code>, and the decentralized IPFS mirror (<code>basaltum.eth</code>) are strictly static, client-side interfaces that help users read blockchain state and construct transactions locally in their browser.</p>
+      <ul>
+        <li>They never take custody of funds, private keys, or seed phrases.</li>
+        <li>They do not act as a financial intermediary, broker, custodian, or exchange.</li>
+        <li>They cannot reverse, cancel, pause, or alter transactions confirmed on Ethereum.</li>
+        <li>Any user may interact directly with the contract via Etherscan, Sourcify, CLI tools (such as Foundry), or a local Ethereum node without using this interface.</li>
+      </ul>
+
+      <h2 id="en-l3">3. No Financial, Legal, or Tax Advice</h2>
+      <p>All materials published on this site—including documentation, equations, calculators, live on-chain telemetry, and the Whitepaper—are provided strictly for informational and technical purposes. Nothing here constitutes financial advice, an investment recommendation, an offer of securities, or legal or tax counsel.</p>
+      <p>Each user is solely responsible for independently reviewing the contract before interacting with it and for complying with all laws and tax obligations applicable in their jurisdiction.</p>
+
+      <h2 id="en-l4">4. Risk Disclosure</h2>
+      <p>Interacting with smart contracts and digital assets involves material risks that may result in partial or total loss of funds:</p>
+      <ul>
+        <li><strong>Smart contract & immutability risk:</strong> Despite unit testing, stateful invariant fuzzing, and static analysis, no software is guaranteed error-free. Because the contract is immutable, any unforeseen defect cannot be patched or reversed.</li>
+        <li><strong>Market & ETH volatility risk:</strong> BALT's accounting floor price is denominated in native ETH, not fiat currency. A decline in ETH's market value directly reduces value measured in USD or other currencies.</li>
+        <li><strong>Loan maturity & liquidation risk:</strong> While price drops cannot trigger liquidation, failing to extend or repay a loan before its <code>dueDate</code> allows any third party to liquidate it permissionlessly and permanently burn the collateral.</li>
+        <li><strong>Ethereum network, gas & MEV risk:</strong> L1 congestion, high gas fees, mempool delays, public RPC outages, or MEV transaction reordering may delay, increase the cost of, or cause transactions to revert.</li>
+        <li><strong>Self-custody & local security risk:</strong> Lost private keys, signing errors, or compromised user devices are irreversible and solely the user's responsibility.</li>
+      </ul>
+
+      <h2 id="en-l5">5. Privacy & Zero Tracking</h2>
+      <p>This static interface runs without a proprietary backend, does not collect personal registration data, and loads no third-party tracking cookies, analytics, or ad scripts. Only basic local preferences (such as language selection or a custom RPC endpoint) are stored in your browser.</p>
+      <p>When querying chain data or broadcasting transactions, your browser connects directly to public RPC providers (or your own configured node) as well as static content delivery infrastructure (Cloudflare or IPFS gateways), each governed by its own network and privacy policies.</p>
+
+      <h2 id="en-l6">6. Limitation of Liability</h2>
+      <div class="wp-callout">
+        To the maximum extent permitted by applicable law, the authors, contributors, and maintainers of this interface shall not be liable for any direct, indirect, incidental, or consequential damages—including loss of funds, lost profits, or network failures—arising from the use or inability to use the Basaltum protocol or this web interface.
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <strong style="color:var(--text);">Basaltum (BALT)</strong>
+        <div style="margin-top:4px;" data-i18n="footer.desc">Protocolo autónomo, inmutable y sin custodios sobre Ethereum Mainnet. Licencia MIT.</div>
+        <div class="mono" style="margin-top:6px; font-size:0.76rem;">0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304</div>
+      </div>
+      <div class="footer-links">
+        <a href="./" data-i18n="nav.home">Inicio</a>
+        <a href="https://app.basaltum.org">app.basaltum.org</a>
+        <a href="./whitepaper.html" data-i18n="nav.whitepaper">Whitepaper</a>
+        <a href="https://etherscan.io/address/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Etherscan</a>
+        <a href="https://repo.sourcify.dev/1/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Sourcify</a>
+        <a href="https://basaltum.eth.limo" target="_blank" rel="noopener noreferrer">basaltum.eth.limo</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

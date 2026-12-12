@@ -1,0 +1,22 @@
+
+venv/
+.env
+.env.*
+*.key
+*.pem
+*.keystore
+.keeper_watermark*
+.keeper_lock*
+
+# Artefactos de Foundry y compilacion
+out/
+cache/
+broadcast/
+lcov.info
+*.pw
+
+# Temporales y dependencias
+node_modules/
+*.car
+*.log
+.DS_Store

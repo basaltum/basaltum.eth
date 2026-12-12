@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; img-src 'self' data:; object-src 'none'; form-action 'none'; base-uri 'self';"
+  />
+  <title>Basaltum App (BALT) — Swap, Loans, Staking & Live Solvency</title>
+  <meta name="description" content="Decentralized web interface for Basaltum (BALT) on Ethereum Mainnet. Mint or burn BALT backed by native ETH, open oracle-free 90% LTV renewable loans, stake for real ETH yield, and verify solvency live." />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="canonical" href="https://app.basaltum.org/" />
+  <meta property="og:title" content="Basaltum App (BALT) — Ethereum Mainnet" />
+  <meta property="og:description" content="Mint/burn BALT, open oracle-free 90% LTV loans, earn native ETH yield, and verify protocol solvency live on Ethereum L1." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://app.basaltum.org/" />
+  <link rel="icon" href="./favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./ethers.umd.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./i18n.js"></script>
+  <script src="./calculator.js"></script>
+  <script src="./multicall.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="https://basaltum.org" class="brand-link" aria-label="Basaltum">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#121722" stroke="#253047" stroke-width="2" />
+          <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+          <polygon points="32,20 42,26 42,38 32,44 22,38 22,26" fill="#f59e0b" />
+        </svg>
+        <span class="brand-name">Basaltum <span class="brand-ticker">BALT</span></span>
+      </a>
+
+      <nav class="site-nav" id="siteNav">
+        <a href="https://basaltum.org" data-i18n="navHome">Inicio</a>
+        <a href="https://basaltum.org/whitepaper.html" data-i18n="navWhitepaper">Whitepaper</a>
+        <a href="https://basaltum.org/legal.html" data-i18n="navLegal">Aviso Legal</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="langToggle" class="sec sm" type="button">ES | EN</button>
+        <button id="btnWallet" type="button" data-i18n="connectWallet">Conectar Billetera</button>
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="banner" class="banner hidden"></div>
+
+    <div id="wrongNetBanner" class="banner warn row-between hidden">
+      <span id="wrongNetText"></span>
+      <button id="btnSwitchNet" class="sm" data-i18n="switchNetwork">Cambiar red</button>
+    </div>
+
+    <!-- BARRA DE ESTADO DE RED Y CONTROLES RPC -->
+    <div class="status-bar">
+      <div class="row" style="gap:8px;">
+        <span id="netBadge" class="badge">-</span>
+        <span id="liveSyncBadge" class="badge" title="Actualización automática cada 24s">Auto 24s</span>
+        <span id="txBusyBadge" class="badge warn hidden" data-i18n="txPending">Tx pendiente...</span>
+      </div>
+      <div class="row" style="gap:8px;">
+        <button id="btnRpcSettings" class="sec sm" type="button" data-i18n="rpcSettings">RPC</button>
+        <button id="btnRefresh" class="sec sm" type="button" data-i18n="refresh">Refrescar</button>
+      </div>
+    </div>
+
+    <!-- CONFIGURACION RPC OPCIONAL -->
+    <div id="rpcDrawer" class="drawer hidden">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong data-i18n="rpcModalTitle">Configuración de Nodo RPC (Lectura)</strong>
+        <span style="font-size:0.78rem; color:var(--muted)" data-i18n="rpcModalHint"></span>
+      </div>
+      <div class="input-group">
+        <input id="customRpcInput" type="text" placeholder="https://..." />
+        <button id="btnSaveRpc" class="sm" data-i18n="saveRpc">Guardar RPC</button>
+        <button id="btnResetRpc" class="sec sm" data-i18n="resetRpc">Restaurar</button>
+      </div>
+    </div>
+
+    <!-- BARRA FIJA DE METRICAS CLAVE -->
+    <div class="grid-3">
+      <div class="stat">
+        <div class="k" data-i18n="kpiFloor">Precio Piso Contable</div>
+        <div id="kpiFloor" class="v" style="color:var(--accent)">-</div>
+        <div id="kpiFloorSub" class="sub">-</div>
+      </div>
+      <div class="stat">
+        <div class="k" data-i18n="kpiSolvency">Estado de Solvencia</div>
+        <div id="kpiSolvency" class="v">-</div>
+        <div id="kpiSolvencySub" class="sub">-</div>
+      </div>
+      <div class="stat">
+        <div class="k" data-i18n="kpiWallet">Tu Balance</div>
+        <div id="kpiUserBalt" class="v">-</div>
+        <div id="kpiUserSub" class="sub">-</div>
+      </div>
+    </div>
+
+    <!-- NAVEGACION POR PESTANAS -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="swap" data-i18n="tabSwap">Swap</button>
+      <button class="tab-btn" data-tab="loans" data-i18n="tabLoans">Préstamos</button>
+      <button class="tab-btn" data-tab="staking" data-i18n="tabStaking">Staking</button>
+      <button class="tab-btn" data-tab="simulator" data-i18n="tabSimulator">Simulador</button>
+      <button class="tab-btn" data-tab="solvency" data-i18n="tabSolvency">Solvencia y Keepers</button>
+    </nav>
+
+    <!-- TAB 1: SWAP -->
+    <section id="tab-swap" class="tab-panel active">
+      <div class="card">
+        <h2><span data-i18n="swapTitle">Swap Integrado (Mint +3% / Burn -2%)</span></h2>
+        <div class="field" style="margin-bottom:14px;">
+          <label data-i18n="slippageLabel">Tolerancia de Slippage (%)</label>
+          <input id="slippagePct" type="text" inputmode="decimal" value="0.5" style="width:120px" />
+        </div>
+
+        <div class="grid-2">
+          <div class="stat">
+            <div class="field">
+              <label data-i18n="mintLabel">Acuñar BALT (enviar ETH nativo)</label>
+              <div class="input-group">
+                <input id="mintEthIn" type="text" inputmode="decimal" data-i18n-placeholder="mintPlaceholder" />
+                <button id="btnMint" class="tx-btn" data-i18n="mintBtn">Comprar BALT</button>
+              </div>
+              <div class="pct-bar">
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="25">25%</button>
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="50">50%</button>
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="75">75%</button>
+                <button type="button" class="pct-btn" data-pct-target="mintEthIn" data-pct-source="userEth" data-pct="100">MAX</button>
+              </div>
+            </div>
+            <div id="mintPreview" class="sub" style="margin-top:8px;">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="field">
+              <label data-i18n="burnLabel">Quemar BALT (recibir ETH nativo)</label>
+              <div class="input-group">
+                <input id="burnBaltIn" type="text" inputmode="decimal" data-i18n-placeholder="burnPlaceholder" />
+                <button id="btnBurn" class="red tx-btn" data-i18n="burnBtn">Vender BALT</button>
+              </div>
+              <div class="pct-bar">
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="25">25%</button>
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="50">50%</button>
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="75">75%</button>
+                <button type="button" class="pct-btn" data-pct-target="burnBaltIn" data-pct-source="userBalt" data-pct="100">MAX</button>
+              </div>
+            </div>
+            <div id="burnPreview" class="sub" style="margin-top:8px;">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRESTAMOS -->
+    <section id="tab-loans" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span data-i18n="loansTitle">Préstamos Renovables sin Oráculos (90% LTV)</span>
+          <span id="minColBadge" class="badge">-</span>
+        </h2>
+        <div class="note" data-i18n-html="loansNoteHtml"></div>
+
+        <div style="margin-bottom:8px;">
+          <div class="row">
+            <div class="input-group" style="flex:1; min-width:0; width:100%;">
+              <input id="borrowIn" type="text" inputmode="decimal" />
+              <button id="btnBorrow" class="tx-btn" data-i18n="borrowBtn">Abrir Préstamo</button>
+            </div>
+            <span id="borrowPreview" class="mono" style="font-size:0.8rem; color:var(--muted);">-</span>
+          </div>
+          <div class="pct-bar">
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="25">25%</button>
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="50">50%</button>
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="75">75%</button>
+            <button type="button" class="pct-btn" data-pct-target="borrowIn" data-pct-source="userBalt" data-pct="100">MAX</button>
+          </div>
+        </div>
+
+        <div class="row-between" style="margin-bottom:14px;">
+          <details>
+            <summary data-i18n="advBorrowFor">Avanzado: borrowFor (prestatario titular opcional)</summary>
+            <input id="borrowBeneficiary" type="text" data-i18n-placeholder="beneficiaryPlaceholder" style="width:100%; max-width:440px; margin-top:6px;" />
+          </details>
+          <label class="row" style="gap:6px; font-size:0.82rem; color:var(--muted); cursor:pointer;">
+            <input id="filterMyLoans" type="checkbox" />
+            <span data-i18n="onlyMyLoans">Solo mis préstamos</span>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thId">ID</th>
+                <th data-i18n="thBorrower">Prestatario</th>
+                <th data-i18n="thCollateral">Colateral (BALT)</th>
+                <th data-i18n="thPrincipal">Principal (ETH)</th>
+                <th data-i18n="thInterest">Interés Actual</th>
+                <th data-i18n="thTotalDue">Total a Pagar</th>
+                <th data-i18n="thStatus">Estado / Vencimiento</th>
+                <th data-i18n="thActions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="loansBody"></tbody>
+          </table>
+        </div>
+        <div id="loansPagination" class="row-between hidden" style="margin-top:12px; font-size:0.8rem; color:var(--muted);">
+          <div id="loansPageWrap" class="row" style="gap:6px;">
+            <button id="btnLoansPrevPage" class="sec sm" data-i18n="prevPage">← Anterior</button>
+            <span id="loansPageInfo" class="mono">-</span>
+            <button id="btnLoansNextPage" class="sec sm" data-i18n="nextPage">Siguiente →</button>
+          </div>
+          <div id="loansWindowWrap" class="row hidden" style="gap:6px;">
+            <span id="loansWindowInfo" class="mono">-</span>
+            <button id="btnLoansOlderWin" class="sec sm" data-i18n="olderIds">← IDs anteriores</button>
+            <button id="btnLoansNewerWin" class="sec sm" data-i18n="newerIds">IDs recientes →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAKING -->
+    <section id="tab-staking" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span data-i18n="stakingTitle">Staking de Rendimiento Real (ETH Nativo • 7 días)</span>
+          <span id="streamBadge" class="badge">-</span>
+        </h2>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="stat">
+            <div class="k" data-i18n="earnedLabel">Recompensa Acumulada</div>
+            <div id="userEarned" class="v" style="color:var(--green)">-</div>
+            <div id="userShare" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="poolLabel">Pool Global de Staking</div>
+            <div id="mTotalStaked" class="v">-</div>
+            <div id="mStakingEth" class="sub">-</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="field">
+            <label data-i18n="stakeLabel">Hacer Stake (mínimo 0.05 ETH en valor piso)</label>
+            <div class="input-group">
+              <input id="stakeIn" type="text" inputmode="decimal" data-i18n-placeholder="stakePlaceholder" />
+              <button id="btnStake" class="green tx-btn" data-i18n="stakeBtn">Stake</button>
+            </div>
+            <div class="pct-bar">
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="25">25%</button>
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="50">50%</button>
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="75">75%</button>
+              <button type="button" class="pct-btn" data-pct-target="stakeIn" data-pct-source="userBalt" data-pct="100">MAX</button>
+            </div>
+            <details>
+              <summary data-i18n="advStakeFor">Avanzado: stakeFor (beneficiario tercero opcional)</summary>
+              <input id="stakeBeneficiary" type="text" data-i18n-placeholder="beneficiaryPlaceholder" style="width:100%; margin-top:6px;" />
+            </details>
+          </div>
+
+          <div class="field">
+            <label data-i18n="unstakeLabel">Retirar Stake</label>
+            <div class="input-group">
+              <input id="unstakeIn" type="text" inputmode="decimal" data-i18n-placeholder="unstakePlaceholder" />
+              <button id="btnUnstake" class="sec tx-btn" data-i18n="unstakeBtn">Unstake</button>
+            </div>
+            <div class="pct-bar">
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="25">25%</button>
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="50">50%</button>
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="75">75%</button>
+              <button type="button" class="pct-btn" data-pct-target="unstakeIn" data-pct-source="userStaked" data-pct="100">MAX</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="btnClaim" class="tx-btn" data-i18n="claimBtn">Cobrar ETH</button>
+          <button id="btnExit" class="sec tx-btn" data-i18n="exitBtn">Salir Completo (Exit)</button>
+        </div>
+
+        <details style="margin-top:10px;">
+          <summary data-i18n="advStakingTo">Avanzado: enviar a otro destinatario (claimRewardsTo / exitTo)</summary>
+          <input id="stakingRecipient" type="text" data-i18n-placeholder="beneficiaryPlaceholder" placeholder="0x... (opcional)" style="width:100%; max-width:440px; margin-top:6px;" />
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 4: SIMULADOR DE LOOPING -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span data-i18n="simTitle">Calculadora Visual de Looping (Simulador Ilustrativo)</span>
+          <span class="badge blue" data-i18n="simBadge">Techo teórico: 7.64× piso (7.87× bruto)</span>
+        </h2>
+        <div class="note" style="margin-top:0;" data-i18n="simNote"></div>
+
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="field">
+            <label data-i18n="simInitEth">Capital inicial (ETH)</label>
+            <input id="loopEthIn" type="text" inputmode="decimal" value="5" />
+          </div>
+          <div class="field">
+            <label><span data-i18n="simLoops">Vueltas de préstamo:</span> <strong id="loopCountVal" class="mono" style="color:var(--accent)">5</strong></label>
+            <input id="loopCount" type="range" min="1" max="10" step="1" value="5" />
+          </div>
+          <div class="field">
+            <label data-i18n="simDays">Horizonte (días)</label>
+            <input id="loopDays" type="text" inputmode="decimal" value="180" />
+          </div>
+          <div class="field">
+            <label data-i18n="simGrowth">Crecimiento estimado del Piso (%)</label>
+            <input id="loopGrowthPct" type="text" inputmode="decimal" value="25" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <label class="row" style="gap:6px; font-size:0.82rem; color:var(--muted); cursor:pointer;">
+            <input id="loopRemintLast" type="checkbox" checked />
+            <span data-i18n="simRemintLast">Re-acuñar el último principal prestado como BALT libre</span>
+          </label>
+          <span id="loopMinWarn" class="badge warn hidden"></span>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div class="stat">
+            <div class="k" data-i18n="simExposure">Exposición Total en BALT</div>
+            <div id="lpExposure" class="v" style="color:var(--accent)">-</div>
+            <div id="lpMult" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="simDebt">Deuda Principal + Interés</div>
+            <div id="lpDebt" class="v">-</div>
+            <div id="lpInterest" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="simBreakeven">Break-Even Precio Piso</div>
+            <div id="lpBreakeven" class="v" style="color:var(--blue)">-</div>
+            <div id="lpFees" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="simPnl">PnL Neto Simulado (tras burn 2%)</div>
+            <div id="lpPnl" class="v">-</div>
+            <div id="lpRoi" class="sub">-</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.76rem; color:var(--muted);" class="row-between">
+          <span data-i18n="simBarTitle">Composición de la posición abierta</span>
+          <span id="lpBarLegend" class="mono">-</span>
+        </div>
+        <div class="bar-track">
+          <div id="barEq" class="bar-seg-eq" style="width:20%"></div>
+          <div id="barDebt" class="bar-seg-debt" style="width:70%"></div>
+          <div id="barFee" class="bar-seg-fee" style="width:10%"></div>
+        </div>
+
+        <details>
+          <summary data-i18n="simDetails">Ver desglose paso a paso por vuelta (mint → borrow)</summary>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="simThStep">Vuelta</th>
+                  <th data-i18n="simThEthIn">ETH Ingresado</th>
+                  <th data-i18n="simThFee">Prima 3%</th>
+                  <th data-i18n="simThFloor">Valor Piso</th>
+                  <th data-i18n="simThBalt">BALT</th>
+                  <th data-i18n="simThBorrowed">Préstamo 90% (ETH)</th>
+                </tr>
+              </thead>
+              <tbody id="loopTableBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 5: SOLVENCIA Y KEEPERS -->
+    <section id="tab-solvency" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <h2>
+          <span data-i18n="solvencyTitle">Prueba de Solvencia en Vivo</span>
+          <span id="solvencyBadge" class="badge">-</span>
+        </h2>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="stat">
+            <div class="k" data-i18n="mFloorLabel">Precio Piso Contable (floorPrice)</div>
+            <div id="mFloor" class="v" style="color:var(--accent)">-</div>
+            <div id="mSupply" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="mTotalBackingLabel">Respaldo Contable Total (R + B)</div>
+            <div id="mTotalBacking" class="v">-</div>
+            <div id="mLiquidVsBorrowed" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="mPhysicalLabel">Balance Físico vs Obligaciones</div>
+            <div id="mPhysical" class="v">-</div>
+            <div id="mObligations" class="sub">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="mBankRunLabel">Cobertura Corrida Bancaria</div>
+            <div id="mBankRun" class="v">-</div>
+            <div id="mBankRunSub" class="sub">-</div>
+          </div>
+        </div>
+        <div class="mono" style="font-size:0.78rem; color:var(--muted);">
+          <span data-i18n="contractLabel">Contrato</span>: <a id="contractLink" target="_blank" rel="noopener noreferrer">-</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span data-i18n="keeperTitle">Keepers (Minería de Mantenimiento • 1% Propina)</span>
+          <span id="keeperWatermark" class="badge">-</span>
+        </h2>
+        <div class="row-between">
+          <div>
+            <span style="color:var(--muted);font-size:0.85rem;" data-i18n="keeperExpired">Préstamos vencidos detectados:</span>
+            <strong id="keeperIds" class="mono">-</strong>
+            <span style="color:var(--muted);font-size:0.85rem;margin-left:14px;" data-i18n="keeperTip">Propina total estimada:</span>
+            <strong id="keeperTip" class="mono" style="color:var(--green)">-</strong>
+          </div>
+          <button id="btnBatchLiq" class="green tx-btn" disabled>-</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <div>
+        <strong style="color:var(--text);">Basaltum (BALT)</strong>
+        <span class="footer-sep">•</span>
+        <span data-i18n="subtitleProd">Dinero autónomo e inmutable respaldado en ETH nativo</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://basaltum.org" data-i18n="navHome">Inicio</a>
+        <a href="https://basaltum.org/whitepaper.html" data-i18n="navWhitepaper">Whitepaper</a>
+        <a href="https://basaltum.org/legal.html" data-i18n="navLegal">Aviso Legal</a>
+        <a href="https://etherscan.io/address/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Etherscan</a>
+        <a href="https://repo.sourcify.dev/1/0x37FE3F31193CcFD4c58B98f033Bb56Ea8bDBF304" target="_blank" rel="noopener noreferrer">Sourcify</a>
+        <a href="https://basaltum.eth.limo" target="_blank" rel="noopener noreferrer">basaltum.eth.limo</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toastContainer"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
