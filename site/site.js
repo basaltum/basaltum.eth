@@ -135,7 +135,8 @@
       "cta.desc": "Opera en modo solo lectura o conecta tu billetera para acuñar, quemar, tomar préstamos renovables, hacer staking en ETH o verificar la solvencia en tiempo real.",
       "cta.btnApp": "Abrir Panel (app.basaltum.org)",
       "cta.btnWp": "Leer Whitepaper",
-      "footer.desc": "Protocolo autónomo, inmutable y sin custodios sobre Ethereum Mainnet. Licencia MIT."
+      "footer.desc": "Protocolo autónomo, inmutable y sin custodios sobre Ethereum Mainnet. Licencia MIT.",
+      "footer.author": "Autor:"
     },
     en: {
       "nav.home": "Home",
@@ -254,7 +255,8 @@
       "cta.desc": "Inspect live solvency in read-only mode or connect your wallet to mint, burn, open renewable loans, or stake for native ETH yield.",
       "cta.btnApp": "Open App (app.basaltum.org)",
       "cta.btnWp": "Read Whitepaper",
-      "footer.desc": "Autonomous, immutable, non-custodial protocol on Ethereum Mainnet. MIT License."
+      "footer.desc": "Autonomous, immutable, non-custodial protocol on Ethereum Mainnet. MIT License.",
+      "footer.author": "Author:"
     }
   };
 
