@@ -51,7 +51,16 @@
       "telemetry.stakedSub": "En staking",
       "telemetry.coverageSub": "Cobertura física",
       "telemetry.genesisSub": "Génesis: 0.001000 ETH",
+      "telemetry.liquidInit": "Reserva líquida: —",
+      "telemetry.stakedInit": "En staking: —",
+      "telemetry.solvencyInit": "Balance ETH vs pasivos",
       "mech.eyebrow": "Arquitectura del Núcleo",
+      "mech.c1Num": "01 • SWAP INTEGRADO",
+      "mech.c2Num": "02 • PRÉSTAMOS SIN ORÁCULOS",
+      "mech.c2Formula": "90% principal + 9% interés máx. (180d) + 1% keeper = 100% V₀",
+      "mech.c3Num": "03 • RENDIMIENTO REAL",
+      "mech.c3Formula": "0% inflación de tokens • escala 1e36 • 0 wei atrapados",
+      "mech.c4Formula": "Colateral mínimo 0.50 ETH → propina mínima 0.005 ETH",
       "mech.title": "Cuatro motores que se refuerzan en un solo contrato",
       "mech.desc": "Sin servidores centrales, sin tokens de gobernanza y sin emisión inflacionaria. Toda actividad económica alimenta la bóveda en ETH nativo.",
       "mech.c1Title": "Liquidez perpetua y Precio Piso no decreciente",
@@ -66,6 +75,7 @@
       "econ.title": "Respaldo verificable sin confiar en address(this).balance",
       "econ.desc": "Basaltum aísla su contabilidad interna frente a envíos forzados de ETH y exige que la reserva líquida cubra en todo momento la redención completa de todo el suministro desbloqueado.",
       "econ.eqLabel": "Identidad del Precio Piso y Corrida Bancaria",
+      "econ.eqMain": "P_piso = (R_líquido + B_prestado) / S_total\u00a0\u00a0|\u00a0\u00a0R_líquido − (U × P_piso) ≥ 0.10 × ∑ V₀",
       "econ.eqDesc": "Donde R_líquido es el ETH físico disponible en bóveda, B_prestado es el principal activo respaldado por colateral inmovilizado y U es el suministro libre no bloqueado en préstamos. Incluso ante una redención simultánea del 100% del suministro libre, la bóveda mantiene un excedente líquido reservado para intereses y liquidaciones.",
       "econ.b1Title": "Lanzamiento Justo (0% Pre-minado)",
       "econ.b1Desc": "Ninguna cuenta recibió tokens gratuitos. El génesis en el bloque 26592930 ancló 0.01 ETH (10 BALT) de forma permanente en 0x...dEaD a 0.001 ETH/BALT.",
@@ -115,9 +125,11 @@
       "ver.block": "Bloque de despliegue",
       "ver.compiler": "Compilador",
       "ver.size": "Bytecode Runtime",
+      "ver.sizeVal": "12,516 bytes (50% límite EIP-170)",
       "ver.ens": "Acceso Descentralizado",
       "ver.btnEtherscan": "Ver Código en Etherscan ↗",
       "ver.btnSourcify": "Ver Exact Match en Sourcify ↗",
+      "ver.btnGithub": "Ver Código en GitHub ↗",
       "ver.btnWp": "Consultar Whitepaper Técnico Completo",
       "cta.title": "Interactúa directo con el contrato en Ethereum",
       "cta.desc": "Opera en modo solo lectura o conecta tu billetera para acuñar, quemar, tomar préstamos renovables, hacer staking en ETH o verificar la solvencia en tiempo real.",
@@ -158,7 +170,16 @@
       "telemetry.stakedSub": "Staked",
       "telemetry.coverageSub": "Physical coverage",
       "telemetry.genesisSub": "Genesis: 0.001000 ETH",
+      "telemetry.liquidInit": "Liquid reserve: —",
+      "telemetry.stakedInit": "Staked: —",
+      "telemetry.solvencyInit": "ETH balance vs liabilities",
       "mech.eyebrow": "Core Architecture",
+      "mech.c1Num": "01 • INTEGRATED SWAP",
+      "mech.c2Num": "02 • ORACLE-FREE LOANS",
+      "mech.c2Formula": "90% principal + 9% max interest (180d) + 1% keeper = 100% V₀",
+      "mech.c3Num": "03 • REAL YIELD",
+      "mech.c3Formula": "0% token inflation • 1e36 scale • 0 wei trapped",
+      "mech.c4Formula": "0.50 ETH min collateral → 0.005 ETH min tip",
       "mech.title": "Four reinforcing engines inside a single contract",
       "mech.desc": "No central servers, no governance tokens, and zero inflationary emissions. Every protocol action strengthens the native ETH vault.",
       "mech.c1Title": "Perpetual liquidity & non-decreasing Floor Price",
@@ -173,6 +194,7 @@
       "econ.title": "Verifiable backing without trusting address(this).balance",
       "econ.desc": "Basaltum isolates internal accounting from forced ETH sends and mathematically requires liquid ETH to cover full redemption of the entire unlocked supply at all times.",
       "econ.eqLabel": "Floor Price & Bank-Run Identity",
+      "econ.eqMain": "P_floor = (R_liquid + B_borrowed) / S_total\u00a0\u00a0|\u00a0\u00a0R_liquid − (U × P_floor) ≥ 0.10 × ∑ V₀",
       "econ.eqDesc": "Where R_liquid is physical ETH held in the vault, B_borrowed is active loan principal backed by locked collateral, and U is unlocked supply. Even under a simultaneous 100% redemption of free supply, the vault retains a liquid buffer reserved for interest and liquidations.",
       "econ.b1Title": "Fair Launch (0% Pre-Mine)",
       "econ.b1Desc": "No address received free tokens. Block 26592930 genesis permanently anchored 0.01 ETH (10 BALT) to 0x...dEaD at 0.001 ETH/BALT.",
@@ -222,9 +244,11 @@
       "ver.block": "Deployment Block",
       "ver.compiler": "Compiler",
       "ver.size": "Runtime Bytecode",
+      "ver.sizeVal": "12,516 bytes (50% of EIP-170 limit)",
       "ver.ens": "Decentralized Access",
       "ver.btnEtherscan": "View Verified Code on Etherscan ↗",
       "ver.btnSourcify": "View Exact Match on Sourcify ↗",
+      "ver.btnGithub": "View Source on GitHub ↗",
       "ver.btnWp": "Read Full Technical Whitepaper",
       "cta.title": "Interact directly with the Ethereum contract",
       "cta.desc": "Inspect live solvency in read-only mode or connect your wallet to mint, burn, open renewable loans, or stake for native ETH yield.",
@@ -242,12 +266,11 @@
       const saved = localStorage.getItem("basaltum_lang");
       if (saved === "es" || saved === "en") return saved;
     } catch (_) {}
-    const nav = (navigator.language || "en").toLowerCase();
-    return nav.startsWith("es") ? "es" : "en";
+    return "en";
   }
 
   function t(key) {
-    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
   }
 
   function applyLanguage(lang) {
@@ -274,7 +297,7 @@
 
     const toggleBtn = document.getElementById("langToggle");
     if (toggleBtn) {
-      toggleBtn.textContent = currentLang === "es" ? "ES | en" : "es | EN";
+      toggleBtn.textContent = currentLang === "en" ? "EN | es" : "en | ES";
     }
 
     syncTableLabels();
